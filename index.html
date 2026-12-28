@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KolamKu</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#eef6f8;color:#123;padding-bottom:85px}
+.top{background:#0a7c66;color:#fff;padding:18px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 22px 22px}
+.top h1{margin:0;font-size:22px}.top small{opacity:.9}
+.burger{font-size:30px;background:none;border:0;color:#fff}
+.wrap{padding:16px}.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 12px #0001}
+.stat small{color:#678}.stat b{color:#0a7c66;color:#0a7c66;color:#0a7c66;color:#0a7c66;color:#0a7c66;color:#0a7c66;display:block;font-size:21px;margin-top:6px}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #cbdde2;border-radius:11px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#0a7c66;color:#fff;font-weight:bold;font-size:16px;margin:7px 0}
+.green{background:#18a957}.orange{background:#f59e0b}.red{background:#e5484d}.grey{background:#e8f1f3;color:#123}
+.row b{color:#0a7c66}.row b{color:#0a7c66}.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf3f5}
+.kolam{background:#fff;border-radius:16px;padding:16px;margin:11px 0;box-shadow:0 3px 12px #0001}
+.kolam.aktif{outline:3px solid #0a7c66}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -3px 15px #0002;z-index:5}
+.nav button{background:none;color:#789;border-radius:0;margin:0;padding:10px 2px;font-size:13px}
+.nav button.aktif{color:#0a7c66}.nav span{display:block;font-size:23px}
+.page{display:none}.page.aktif{display:block}
+#loginCard{max-width:430px;margin:35px auto}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:9;padding:18px}
+.modal .card{max-width:430px;margin:35px auto}
+.dosis{display:flex;gap:8px}.dosis button{background:#e8f1f3;color:#123}
+.dosis button.aktif{background:#0a7c66;color:#fff}
+.duo{display:flex;gap:10px}.duo button{flex:1}
+.plus{width:44px;height:44px;border-radius:50%;font-size:24px;padding:0}</style></head><body>
+<div id="loginCard" class="card" style="display:none"><img src="logo.jpg" style="width:140px;height:140px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 8px"><h1> KolamKu</h1><p>Mlebu ben data kesimpen online.</p>
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Kata sandi">
+<button onclick="masuk()">Mlebu</button>
+<button class="green" onclick="daftar()">Daftar Akun Anyar</button>
+<button class="grey" onclick="lupa()">Lupa Kata Sandi</button><div style="text-align:center;font-size:12px;opacity:.7;margin-top:16px">© 2026 Hendri Susanto, Mojogedang - KolamKu</div></div><div id="app" style="display:none">
+<div class="top"><div><h1 id="namaTxt" style="font-size:18px;line-height:1.2;margin:0">🐟 KolamKu</h1>
+<small id="pemilikTxt" style="font-size:12px;line-height:1.4"></small><br><small id="syncTxt">Kesimpen online</small></div>
+<button class="burger" onclick="$('profilModal').style.display='block'">☰</button></div>
+<div class="wrap">
+<section id="page-dasbor" class="page aktif"><h2>Dasbor</h2>
+<div class="grid">
+<div class="stat"><small>🌊 Total Kolam</small><b id="dKolam">0</b></div>
+<div class="stat"><small>🐟 Total Populasi</small><b id="dPop">0 ekor</b></div>
+<div class="stat"><small>⚖️ Total Biomassa</small><b id="dBio">0 Kg</b></div>
+<div class="stat"><small>📦 Stok Pakan</small><b id="dStok">0 Kg</b></div>
+<div class="stat"><small>💰 Total Modal</small><b id="dModal">Rp0</b></div>
+<div class="stat"><small>🎣 Total Panen</small><b id="dPanen">0 Kg</b></div>
+</div><h3>Kolamku</h3><div id="list"></div><div style="text-align:center;font-size:12px;opacity:.7;margin:20px 0 90px">© 2026 Hendri Susanto, Mojogedang - KolamKu<br>Hak cipta dilindungi. Dilarang menyalin, mengubah, atau menyebarkan aplikasi ini tanpa izin tertulis dari pembuat.</div></section>
+<section id="page-kolam" class="page"><h2>Kolam</h2><div id="chips"></div>
+<div class="card"><h2 id="judul"></h2><div id="detail"></div></div>
+<div class="card"><h3>Catetan Dina Iki</h3>
+<input id="feed" type="number" step="0.01" placeholder="Pakan dina iki (Kg)">
+<button class="green" onclick="addFeed()">🍽️ Wenehi Pakan</button>
+<input id="matiHari" type="number" placeholder="Mati dina iki (ekor)">
+<button class="orange" onclick="addMati()">Catet Mati</button>
+<input id="sBobot" type="number" step="0.1" placeholder="Bobot sampling (gram)">
+<input id="sPanjang" type="number" step="0.1" placeholder="Panjang sampling (cm)">
+<button onclick="sampling()">📏 Simpen Sampling</button></div>
+<div class="card"><h3>🎯 Estimasi Panen</h3><label>Target bobot (g/ekor)</label><input id="targetB" type="number" value="120"><div id="estInfo"></div><button onclick="estimasi()">Itung Estimasi</button></div><div class="card"><h3>📈 Grafik Pertumbuhan</h3><canvas id="gSamp" width="320" height="180" style="width:100%"></canvas><div id="gInfo"></div><button onclick="gambarSamp()">Tampilno Grafik</button></div><div class="card"><h3>Riwayat Kolam Iki</h3><div id="riwayat"></div></div>
+</section><section id="page-pakan" class="page"><h2>Pakan</h2><div class="dosis" style="position:sticky;top:0;background:#eef6f8;padding:8px 0;z-index:4">
+<button onclick="lompat('Stok Pakan')">Stok</button>
+<button onclick="lompat('Alarm')">Alarm</button>
+<button onclick="lompat('Grafik')">Grafik</button>
+<button onclick="lompat('Kalkulator')">Kalkulator</button>
+</div>
+<div class="grid">
+<div class="stat"><small>📦 Stok Pakan</small><b id="stokTxt">0 Kg</b></div>
+<div class="stat"><small>🍽️ Total Dipakani</small><b id="totalPakanTxt">0 Kg</b></div>
+</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div><h3 id="namaKolamPakan" style="margin:0">Kolam</h3>
+<small id="infoKolamPakan"></small></div>
+<button class="plus" onclick="$('feed2').focus()">+</button></div>
+<div id="pakanTxt"></div>
+<p><b>Dosis sedino</b></p>
+<div class="dosis">
+<button onclick="dosis(3,this)">3%</button>
+<button onclick="dosis(4,this)">4%</button>
+<button onclick="dosis(5,this)">5%</button>
+<button onclick="dosis(0,this)">Isi dewe</button></div><label>Sedino ping piro</label><div class="dosis ping"><button onclick="pingMakan(2,this)">2x</button><button class="aktif" onclick="pingMakan(3,this)">3x</button><button onclick="pingMakan(4,this)">4x</button>
+</div>
+<input id="feed2" type="number" step="0.01" placeholder="Wenehi pakan (Kg)">
+<input id="addStok" type="number" step="0.01" placeholder="Restok (Kg)" style="display:none">
+<div class="duo">
+<button class="green" onclick="addFeed2()">🍽️ Beri Pakan</button>
+<button class="orange" onclick="restok()">📦 Restok Sak</button>
+</div></div></section>
+<section id="page-panen" class="page"><h2>Panen</h2>
+<div class="card"><h3 id="panenJudul"></h3><div id="panenTxt"></div>
+<input id="pKg" type="number" step="0.1" placeholder="Panen (Kg)">
+<input id="pHarga" type="number" placeholder="Rego per Kg (Rp)">
+<button class="green" onclick="addPanen()">🎣 Catet Panen</button></div></section>
+<section id="page-keuangan" class="page"><h2>Keuangan</h2>
+<div class="grid">
+<div class="stat"><small>💰 Total Modal</small><b id="kModal">Rp0</b></div>
+<div class="stat"><small>Pendapatan</small><b id="kMasuk">Rp0</b></div>
+<div class="stat"><small>Untung / Rugi</small><b id="kUntung">Rp0</b></div>
+<div class="stat"><small>Modal Kolam Iki</small><b id="kModalKolam">Rp0</b></div></div>
+<div class="card"><h3>Tambah Biaya Kolam Iki</h3>
+<input id="bNama" placeholder="Conto: Bibit, Pakan, Listrik">
+<input id="bRp" type="number" placeholder="Jumlah (Rp)">
+<button class="orange" onclick="addBiaya()">➕ Tambah Biaya</button>
+<div id="biayaList"></div></div>
+<div class="card"><h3>Ubah Data Kolam Iki</h3>
+<input id="eNama" placeholder="Jeneng kolam">
+<label>Tanggal tebar</label><input id="eTgl" type="date">
+<input id="eTebar" type="number" placeholder="Jumlah tebar (ekor)">
+<input id="eMati" type="number" placeholder="Total mati (ekor)">
+<input id="eBobotAwal" type="number" step="0.1" placeholder="Bobot awal (gram)">
+<input id="ePakan" type="number" step="0.01" placeholder="🍚 🍚 Total Pakan (Kg)">
+<input id="eStok" type="number" step="0.01" placeholder="Stok pakan (Kg)">
+<button onclick="saveData()">💾 Simpen Data</button>
+<button class="red" onclick="hapusKolam()">Busak Kolam Iki</button></div><div class="card"><h3>Tambah Kolam Anyar</h3>
+<input id="nNama" placeholder="Conto: Kolam 2 D3">
+<input id="nDia" type="number" step="0.1" placeholder="Diameter (meter)">
+<label>Tanggal tebar</label><input id="nTgl" type="date">
+<input id="nTebar" type="number" placeholder="Jumlah tebar (ekor)">
+<input id="nBobot" type="number" step="0.1" placeholder="Bobot awal (gram)">
+<button class="green" onclick="addKolam()">➕ Tambah Kolam</button></div>
+</section></div>
+<nav class="nav">
+<button id="nav-dasbor" class="aktif" onclick="go('dasbor')"><span>🏠</span>Dasbor</button>
+<button id="nav-kolam" onclick="go('kolam')"><span>🐟</span>Kolam</button>
+<button id="nav-pakan" onclick="go('pakan')"><span>🍽️</span>Pakan</button>
+<button id="nav-panen" onclick="go('panen')"><span>🎣</span>Panen</button>
+<button id="nav-keuangan" onclick="go('keuangan')"><span>💰</span>Keuangan</button>
+</nav></div><div id="profilModal" class="modal"><div class="card">
+<h2>Profil Usaha</h2><p id="userTxt"></p>
+<input id="pNama" placeholder="Jeneng usaha">
+<input id="pPemilik" placeholder="Jeneng pemilik">
+<input id="pAlamat" placeholder="Alamat">
+<button onclick="saveProfil()">💾 Simpen Profil</button>
+<button class="grey" onclick="$('profilModal').style.display='none'">Tutup</button>
+<button class="red" onclick="auth.signOut()">Metu / Logout</button>
+</div></div><script>const firebaseConfig = {
+  apiKey: "AIzaSyBresEp6DySdOdQEr-Hb9lrSPHBb27q4xU",
+  authDomain: "leleku-a577b.firebaseapp.com",
+  projectId: "leleku-a577b",
+  storageBucket: "leleku-a577b.firebasestorage.app",
+  messagingSenderId: "963390931946",
+  appId: "1:963390931946:web:653fb472d9561a224a6893"
+};firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),fs=firebase.firestore();
+let db=null,user=null,timer;
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+const k=()=>db.kolam[db.sel];
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('aktif'));
+document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('aktif'));
+$('page-'+p).classList.add('aktif');$('nav-'+p).classList.add('aktif');window.scrollTo(0,0)}
+async function masuk(){try{await auth.signInWithEmailAndPassword($('email').value,$('pass').value)}catch(e){alert(e.message)}}
+async function daftar(){try{await auth.createUserWithEmailAndPassword($('email').value,$('pass').value)}catch(e){alert(e.message)}}
+async function lupa(){if(!$('email').value)return alert('Isi email e sek mas');
+try{await auth.sendPasswordResetEmail($('email').value);alert('Link ganti sandi wis dikirim neng email mas')}catch(e){alert(e.message)}}auth.onAuthStateChanged(async u=>{user=u;
+$('loginCard').style.display=u?'none':'block';
+$('app').style.display=u?'block':'none';if(!u)return;
+$('userTxt').textContent=u.email;$('syncTxt').textContent='Njupuk data...';
+try{let doc=await fs.collection('users').doc(u.uid).get();
+if(doc.exists&&doc.data().db)db=typeof doc.data().db=='string'?JSON.parse(doc.data().db):doc.data().db;
+else{db={stok:0,sel:0,profil:{nama:'',pemilik:'',alamat:''},
+kolam:[{nama:'Kolam 1 D3',dia:3,tgl:new Date().toISOString().slice(0,10),
+tebar:0,mati:0,bobotAwal:0,bobot:0,panjang:0,pakan:0,
+biaya:[],panenKg:0,panenRp:0,riwayat:[]}]};
+await simpanOnline()}}catch(e){alert(e.message);return}
+if(!db.profil)db.profil={nama:'',pemilik:'',alamat:''};
+$('syncTxt').textContent='☁️ Kesimpen online';render()});
+async function simpanOnline(){if(user)await fs.collection('users')
+.doc(user.uid).set({db:JSON.stringify(db),updated:new Date().toISOString()})}function save(){localStorage.setItem('iwak2',JSON.stringify(db));
+render();$('syncTxt').textContent='Nyimpen...';clearTimeout(timer);
+timer=setTimeout(()=>simpanOnline()
+.then(()=>$('syncTxt').textContent='☁️ Kesimpen online')
+.catch(e=>$('syncTxt').textContent='Gagal: '+e.message),600)}
+function catet(t){k().riwayat.unshift(
+new Date().toLocaleDateString('id-ID')+' - '+t)}
+function hitung(x){let pop=x.tebar-x.mati,bio=pop*x.bobot/1000;
+let awal=x.tebar*(x.bobotAwal||0)/1000;
+let tambah=bio+x.panenKg-awal;
+let doc=Math.max(0,Math.floor((new Date()-new Date(x.tgl))/864e5));
+return{pop:pop,bio:bio,doc:doc,
+fcr:tambah>0?x.pakan/tambah:0,
+sr:x.tebar?pop/x.tebar*100:0,
+modal:x.biaya.reduce((a,b)=>a+b[1],0)}}function render(){if(!db)return;let x=k(),h=hitung(x);
+$('namaTxt').innerHTML='<img src="logo.jpg" style="width:30px;height:30px;border-radius:50%;vertical-align:-8px;object-fit:cover"> '+(db.profil.nama||'KolamKu');
+$('pemilikTxt').textContent=
+(db.profil.pemilik?'Pemilik: '+db.profil.pemilik:'')+
+(db.profil.alamat?' • 📍 '+db.profil.alamat:'');
+$('pNama').value=db.profil.nama;
+$('pPemilik').value=db.profil.pemilik;
+$('pAlamat').value=db.profil.alamat;
+let totPop=0,totBio=0,totModal=0,totPanen=0,totMasuk=0;
+db.kolam.forEach(a=>{let z=hitung(a);totPop+=z.pop;
+totBio+=z.bio;totModal+=z.modal;
+totPanen+=+a.panenKg;totMasuk+=+a.panenRp});
+$('dKolam').textContent=db.kolam.length;
+$('dPop').textContent=totPop+' ekor';
+$('dBio').textContent=totBio.toFixed(1)+' Kg';
+$('dStok').textContent=(+db.stok).toFixed(1)+' Kg';
+$('dModal').textContent=rp(totModal);
+$('dPanen').textContent=totPanen.toFixed(1)+' Kg';$('list').innerHTML=db.kolam.map((a,i)=>{let z=hitung(a);
+return `<div class="kolam ${i==db.sel?'aktif':''}"
+onclick="db.sel=${i};save();go('kolam')"><b>🐟 ${a.nama}</b><br>
+<small>DOC ${z.doc} • ${z.pop} ekor • ${z.bio.toFixed(1)} Kg •
+FCR ${z.fcr?z.fcr.toFixed(2):'-'}</small></div>`}).join('');
+$('chips').innerHTML=db.kolam.map((a,i)=>
+`<button class="${i==db.sel?'':'grey'}"
+onclick="db.sel=${i};save()">${a.nama}</button>`).join('');
+$('judul').textContent='🐟 '+x.nama;
+$('detail').innerHTML=[
+['DOC',h.doc+' dina'],['Populasi urip',h.pop+' ekor'],
+['SR',h.sr.toFixed(1)+'%'],
+['Bobot sampling',x.bobot+' gram / '+x.panjang+' cm'],
+['Biomassa',h.bio.toFixed(1)+' Kg'],
+['Total pakan',(+x.pakan).toFixed(2)+' Kg'],
+['FCR',h.fcr?h.fcr.toFixed(2):'-'],
+['Saran pakan sedino (3%)',(h.bio*0.03).toFixed(2)+' Kg'],
+['Modal kolam iki',rp(h.modal)]]
+.map(r=>`<div class="row"><span>${r[0]}</span>
+<b>${r[1]}</b></div>`).join('');$('stokTxt').textContent=(+db.stok).toFixed(1)+' Kg';
+$('pakanTxt').innerHTML=
+`<div class="row"><span>Kolam</span><b>${x.nama}</b></div>
+<div class="row"><span>Total pakan</span>
+<b>${(+x.pakan).toFixed(2)} Kg</b></div>
+<div class="row"><span>Saran sedino</span>
+<b>${(h.bio*0.03).toFixed(2)} Kg</b></div>`;
+$('panenJudul').textContent='🎣 Panen '+x.nama;
+$('panenTxt').innerHTML=
+`<div class="row"><span>Total panen</span>
+<b>${(+x.panenKg).toFixed(1)} Kg</b></div>
+<div class="row"><span>Pendapatan</span>
+<b>${rp(x.panenRp)}</b></div>`;
+$('kModal').textContent=rp(totModal);
+$('kMasuk').textContent=rp(totMasuk);
+$('kUntung').textContent=rp(totMasuk-totModal);
+$('kModalKolam').textContent=rp(h.modal);$('eNama').value=x.nama;$('eTgl').value=x.tgl;
+$('eTebar').value=x.tebar;$('eMati').value=x.mati;
+$('eBobotAwal').value=x.bobotAwal;
+$('ePakan').value=x.pakan;$('eStok').value=db.stok;
+$('sBobot').value=x.bobot;$('sPanjang').value=x.panjang;
+$('biayaList').innerHTML=x.biaya.map((b,i)=>
+`<div class="row" onclick="if(confirm('Busak ${b[0]}?'))
+{k().biaya.splice(${i},1);save()}">
+<span>${b[0]}</span><b>${rp(b[1])}</b></div>`).join('');
+$('riwayat').innerHTML=x.riwayat.length?
+x.riwayat.map((r,i)=>`<div class="row"><span onclick="hapusRiwayat(${i})">${r} 🗑</span></div>`)
+.join(''):'<small>Durung ono catetan.</small>'}function saveProfil(){db.profil={
+nama:$('pNama').value,pemilik:$('pPemilik').value,
+alamat:$('pAlamat').value};save();
+$('profilModal').style.display='none';
+alert('Profil wis kesimpen mas')}
+function addKolam(){if(!$('nNama').value||!$('nTebar').value)
+return alert('Isi jeneng karo tebar e sek mas');
+db.kolam.push({nama:$('nNama').value,dia:+$('nDia').value||0,
+tgl:$('nTgl').value||new Date().toISOString().slice(0,10),
+tebar:+$('nTebar').value,mati:0,
+bobotAwal:+$('nBobot').value||0,bobot:+$('nBobot').value||0,
+panjang:0,pakan:0,biaya:[],panenKg:0,panenRp:0,riwayat:[]});
+db.sel=db.kolam.length-1;catet('Tebar '+k().tebar+' ekor');
+save();go('kolam')}
+function addFeed(){let v=+$('feed').value;
+if(!v)return alert('Isi pakan e sek');
+k().pakan+=v;db.stok-=v;catet('Pakan '+v+' Kg');
+$('feed').value='';save()}
+function addFeed2(){let v=+$('feed2').value;
+if(!v)return alert('Isi pakan e sek');
+k().pakan+=v;db.stok-=v;catet('Pakan '+v+' Kg');
+$('feed2').value='';save()}function addMati(){let v=+$('matiHari').value;if(!v)return;
+k().mati+=v;catet('Mati '+v+' ekor');
+$('matiHari').value='';save()}
+function addStock(){let v=+$('addStok').value;if(!v)return;
+db.stok+=v;$('addStok').value='';save()}
+function estimasi(){let x=k();if(!x)return;let/**/t=+$('targetB').value||120,d=x.samp||[],umur=x.tgl?Math.floor((Date.now()-new Date(x.tgl))/864e5):0,info='Umur saiki: '+umur+' dino. Bobot: '+(x.bobot||0)+' g. ';if((x.bobot||0)>=t){$('estInfo').textContent=info+'Wes tekan target, siap panen!';return}let laju=0;if(d.length>1){let p=s=>{let a=s.split('/');return new Date(a[2],a[1]-1,a[0])},hari=(p(d[d.length-1][0])-p(d[0][0]))/864e5;if(hari>0)laju=Math.log(d[d.length-1][1]/d[0][1])/hari}if(laju<=0&&x.bobotAwal&&umur>0)laju=Math.log(x.bobot/x.bobotAwal)/umur;if(laju<=0){$('estInfo').textContent=info+'Butuh sampling minimal 2x neng dino sing bedo ben laju pertumbuhan e ketok.';return}let sisa=Math.ceil(Math.log(t/x.bobot)/laju),tgl=new Date(Date.now()+sisa*864e5);$('estInfo').textContent=info+'Laju: '+(laju*100).toFixed(1)+'% /dino. Estimasi tekan '+t+' g: '+sisa+' dino meneh, sekitar '+tgl.toLocaleDateString('id-ID')+' (umur '+(umur+sisa)+' dino).'}function gambarSamp(){let c=$('gSamp'),x=c.getContext('2d'),d=k().samp||[];x.clearRect(0,0,320,180);if(d.length<2){$('gInfo').textContent='Sampling minimal 2x ben grafik metu. Saiki: '+d.length+'x';return}let m=Math.max(...d.map(v=>v[1]))*1.2;x.strokeStyle='#0a7';x.lineWidth=3;x.beginPath();d.forEach((v,i)=>{let px=20+i*280/(d.length-1),py=160-v[1]/m*140;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.fillStyle='#000';x.font='11px sans-serif';d.forEach((v,i)=>{let px=20+i*280/(d.length-1),py=160-v[1]/m*140;x.beginPath();x.arc(px,py,4,0,7);x.fill();x.fillText(v[1]+'g',px-10,py-8);x.fillText(v[0].slice(0,5),px-14,175)});$('gInfo').textContent='Terakhir: '+d[d.length-1][1]+' g, '+d[d.length-1][2]+' cm ('+d[d.length-1][0]+')'}function sampling(){k().bobot=+$('sBobot').value.replace(',','.')||k().bobot;
+k().panjang=+$('sPanjang').value.replace(',','.')||k().panjang;
+(k().samp=k().samp||[]).push([new Date().toLocaleDateString('id-ID'),k().bobot,k().panjang]);catet('Sampling '+k().bobot+' gram, '+k().panjang+' cm');save()}
+function saveData(){let x=k();x.nama=$('eNama').value;
+x.tgl=$('eTgl').value;x.tebar=+$('eTebar').value||0;
+x.mati=+$('eMati').value||0;
+x.bobotAwal=+$('eBobotAwal').value||0;
+x.pakan=+$('ePakan').value||0;
+db.stok=+$('eStok').value||0;save();
+alert('Wis kesimpen mas')}
+function addBiaya(){let n=$('bNama').value,v=+$('bRp').value;
+if(!n||!v)return alert('Isi jeneng karo jumlah e');
+k().biaya.push([n,v]);catet('Biaya '+n+' '+rp(v));save()}
+function addPanen(){let kg=+$('pKg').value;
+let harga=+$('pHarga').value;
+if(!kg||!harga)return alert('Isi panen karo regone sek');
+k().panenKg+=kg;k().panenRp+=kg*harga;
+catet('Panen '+kg+' Kg, '+rp(kg*harga));save()}
+function hapusKolam(){if(db.kolam.length<2)
+return alert('Iki kolam siji-sijine mas');
+if(confirm('Busak '+k().nama+'?')){
+db.kolam.splice(db.sel,1);db.sel=0;save()}}
+db=db||{};db.kolam=db.kolam||[];db.alarm=db.alarm||['07:00','17:00'];
+let ac=document.createElement('div');ac.className='card';
+ac.innerHTML=`<h3>⏰ Alarm Pakan</h3>
+<input type="time" id="alarm1" value="${db.alarm[0]}">
+<input type="time" id="alarm2" value="${db.alarm[1]}">
+<button onclick="saveAlarm()">Simpen Alarm</button>
+<h3>📈 Grafik Kolam</h3>
+<small>🟢 Biomassa Kg &nbsp; 🟠 Total Pakan Kg</small>
+<canvas id="grafik" width="340" height="200"
+style="width:100%"></canvas>`;
+$('pakanTxt').parentElement.appendChild(ac);let tipeB='keluar',bd=document.createElement('div');
+bd.innerHTML='<div style="display:flex;gap:8px;margin:8px 0"><button id="tKeluar" onclick="pilihTipe(1)" style="flex:1;padding:10px;border-radius:10px">Pengeluaran (-)</button><button id="tMasuk" onclick="pilihTipe(0)" style="flex:1;padding:10px;border-radius:10px">Pemasukan (+)</button></div><div id="katB" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0"></div>';
+$('bNama').parentElement.insertBefore(bd,$('bNama'));$('bNama').style.display='none';document.getElementById('bNama').previousElementSibling;document.getElementById('bRp').style.display='';[...document.querySelectorAll('*')].forEach(x=>{if(x.textContent.trim()=='Jeneng biaya')x.style.display='none'});
+function pilihKat(el,x){[...$('katB').children].forEach(b=>{b.style.background='';b.style.color=''});el.style.background='#1976d2';el.style.color='#fff';document.getElementById('bNama').value=x}
+function pilihTipe(k){tipeB=k?'keluar':'masuk';$('tKeluar').style.background=k?'#1976d2':'';$('tKeluar').style.color=k?'#fff':'';$('tMasuk').style.background=k?'':'#1976d2';$('tMasuk').style.color=k?'':'#fff';let kat=k?['Pakan','Obat','Listrik','Bibit','Tenaga','Transport','Lainnya']:['Jual Ikan','Panen','Lainnya'];$('katB').innerHTML=kat.map(x=>'<button onclick="pilihKat(this,\''+x+'\')" style="white-space:nowrap;padding:8px 14px;border-radius:20px">'+x+'</button>').join('');pilihKat($('katB').children[0],kat[0])}
+pilihTipe(1);
+let _addBiaya=addBiaya;addBiaya=function(){let r=$('bRp');if(tipeB=='masuk')r.value=-Math.abs(+r.value);_addBiaya();r.value=Math.abs(+r.value)};
+function saveAlarm(){db.alarm=
+[$('alarm1').value,$('alarm2').value];save();
+alert('Alarm pakan wis kesimpen mas')}
+let alarmTerakhir='';
+setInterval(()=>{let d=new Date();
+let jam=String(d.getHours()).padStart(2,'0')+':'+
+String(d.getMinutes()).padStart(2,'0');
+if((db.alarm||[]).includes(jam)&&alarmTerakhir!=jam){
+alarmTerakhir=jam;
+try{let a=new AudioContext(),o=a.createOscillator();
+o.connect(a.destination);o.start();o.stop(a.currentTime+1)}
+catch(e){}
+alert('⏰ Wektune menehi pakan mas!')}},10000);function gambarGrafik(){let c=$('grafik');if(!c)return;
+let g=c.getContext('2d');g.clearRect(0,0,340,200);
+let data=db.kolam.map(a=>{let z=hitung(a);
+return{nama:a.nama,bio:z.bio,pakan:+a.pakan}});
+let maks=Math.max(...data.flatMap(d=>[d.bio,d.pakan]),1);
+data.forEach((d,i)=>{let x=20+i*80;
+g.fillStyle='green';
+g.fillRect(x,170-d.bio/maks*140,25,d.bio/maks*140);
+g.fillStyle='orange';
+g.fillRect(x+28,170-d.pakan/maks*140,25,d.pakan/maks*140);
+g.fillStyle='black';g.fillText(d.nama,x,190);
+g.fillText(d.bio.toFixed(0),x,165-d.bio/maks*140);
+g.fillText(d.pakan.toFixed(0),x+28,165-d.pakan/maks*140)})}
+let saveAsli=save;
+save=function(){saveAsli();gambarGrafik()};
+let kc=document.createElement('div');kc.className='card';
+kc.innerHTML=`<h3>🧮 Kalkulator Pakan</h3>
+<input id="kPop" type="number" placeholder="Populasi ekor">
+<input id="kBobot" type="number" placeholder="Bobot rata-rata gram">
+<input id="kPersen" type="number" value="3"
+placeholder="Pakan % biomassa">
+<button onclick="hitungKalkulator()">Hitung Pakan</button>
+<div id="hasilKalkulator"></div>
+<h3>🧮 Kalkulator Volume & Garam</h3>
+<input id="kDia" type="number" placeholder="Diameter kolam meter">
+<input id="kTinggi" type="number" placeholder="Tinggi air meter">
+<button onclick="hitungVolume()">Hitung Volume</button>
+<div id="hasilVolume"></div>`;
+$('pakanTxt').parentElement.appendChild(kc);kc.innerHTML=`<h3>Kalkulator</h3>
+<div class="dosis">
+<button class="aktif" onclick="tabK('bio',this)">Bioflok</button>
+<button onclick="tabK('pakan',this)">Pakan</button>
+<button onclick="tabK('tebar',this)">Tebar & BEP</button>
+</div>
+<select id="kBentuk" onchange="hitungK()"><option value="bulat">Kolam Bulat</option><option value="kotak">Kolam Kotak</option></select>
+<input id="kD" type="number" value="2" placeholder="Diameter / Panjang (m)" oninput="hitungK()">
+<input id="kL" type="number" value="2" placeholder="Lebar (m)" oninput="hitungK()">
+<input id="kT" type="number" value="1" placeholder="Tinggi air (m)" oninput="hitungK()">
+<div id="kVol"></div>
+<div id="tab-bio">
+<input id="kGaram" type="number" value="3" placeholder="Garam kg/m3" oninput="hitungK()">
+<input id="kMolase" type="number" value="100" placeholder="Molase ml/m3" oninput="hitungK()">
+<input id="kPro" type="number" value="10" placeholder="Probiotik ml/m3" oninput="hitungK()">
+<input id="kDolomit" type="number" value="100" placeholder="Dolomit gram/m3" oninput="hitungK()">
+<div id="rBio"></div>
+</div>
+<div id="tab-pakan" style="display:none">
+<input id="kPop" type="number" placeholder="Populasi ekor" oninput="hitungK()">
+<input id="kBobot" type="number" placeholder="Bobot rata-rata gram" oninput="hitungK()">
+<input id="kPersen" type="number" value="3" placeholder="Pakan % biomassa" oninput="hitungK()">
+<input id="kHargaPakan" type="number" value="12000" placeholder="Harga pakan /kg" oninput="hitungK()">
+<div id="rPakan"></div>
+</div>
+<div id="tab-tebar" style="display:none">
+<input id="kPadat" type="number" value="500" placeholder="Kepadatan ekor/m3" oninput="hitungK()">
+<input id="kSR" type="number" value="90" placeholder="SR / hidup %" oninput="hitungK()">
+<input id="kTarget" type="number" value="150" placeholder="Target panen gram/ekor" oninput="hitungK()">
+<input id="kFCR" type="number" value="1" placeholder="FCR" oninput="hitungK()">
+<input id="kHargaJual" type="number" value="20000" placeholder="Harga jual /kg" oninput="hitungK()">
+<input id="kHargaBenih" type="number" value="200" placeholder="Harga benih /ekor" oninput="hitungK()">
+<input id="kBiayaLain" type="number" value="0" placeholder="Biaya lain total" oninput="hitungK()">
+<div id="rTebar"></div>
+</div>`;
+function rpKKK(n){return 'Rp'+Math.round(n).toLocaleString('id-ID')}
+function vK(id,d){let v=parseFloat($(id).value);return isNaN(v)?d:v}
+function tabK(t,b){['bio','pakan','tebar'].forEach(x=>$('tab-'+x).style.display=x==t?'block':'none');b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('aktif'));b.classList.add('aktif');hitungK()}
+function hitungK(){let bentuk=$('kBentuk').value,d=vK('kD',0),l=vK('kL',0),t=vK('kT',0);$('kL').style.display=bentuk=='kotak'?'block':'none';let vol=bentuk=='kotak'?d*l*t:3.1416*(d/2)*(d/2)*t;$('kVol').innerHTML='Volume: <b>'+vol.toFixed(2)+' m3</b> ('+(vol*1000).toFixed(0)+' liter)';
+$('rBio').innerHTML='Garam: <b>'+(vK('kGaram',0)*vol).toFixed(2)+' kg</b><br>Molase: <b>'+(vK('kMolase',0)*vol).toFixed(0)+' ml</b><br>Probiotik: <b>'+(vK('kPro',0)*vol).toFixed(0)+' ml</b><br>Dolomit: <b>'+(vK('kDolomit',0)*vol).toFixed(0)+' gram</b>';
+let bioKg=vK('kPop',0)*vK('kBobot',0)/1000,pakanKg=bioKg*vK('kPersen',0)/100;$('rPakan').innerHTML='Biomassa: <b>'+bioKg.toFixed(2)+' kg</b><br>Pakan/hari: <b>'+pakanKg.toFixed(2)+' kg</b><br>Per pemberian 2x: <b>'+(pakanKg/2).toFixed(2)+' kg</b><br>Biaya pakan/hari: <b>'+rp(pakanKg*vK('kHargaPakan',0))+'</b>';
+let tebar=vol*vK('kPadat',0),panenKg=tebar*vK('kSR',0)/100*vK('kTarget',0)/1000,pakanTotal=panenKg*vK('kFCR',0),total=pakanTotal*vK('kHargaPakan',0)+tebar*vK('kHargaBenih',0)+vK('kBiayaLain',0),pendapatan=panenKg*vK('kHargaJual',0);$('rTebar').innerHTML='Rekomendasi tebar: <b>'+tebar.toFixed(0)+' ekor</b><br>Estimasi panen: <b>'+panenKg.toFixed(1)+' kg</b><br>Pakan total: <b>'+pakanTotal.toFixed(1)+' kg</b><br>Total biaya: <b>'+rp(total)+'</b><br>Pendapatan: <b>'+rp(pendapatan)+'</b><br>Untung: <b>'+rp(pendapatan-total)+'</b><br>BEP harga: <b>'+rp(panenKg?total/panenKg:0)+'/kg</b><br>BEP produksi: <b>'+(vK('kHargaJual',0)?total/vK('kHargaJual',0):0).toFixed(1)+' kg</b>'}
+hitungK();kc.querySelectorAll('input,select').forEach(e=>{let l=document.createElement('div');l.textContent=e.id=='kL'?'Lebar (m) khusus kotak':(e.placeholder||'Bentuk kolam');l.style.cssText='font-size:13px;font-weight:600;margin:10px 0 2px';e.before(l)});
+function hitungKalkulator(){let pop=+$('kPop').value;
+let bobot=+$('kBobot').value,pr=+$('kPersen').value||3;
+let bio=pop*bobot/1000,pakan=bio*pr/100;
+$('hasilKalkulator').innerHTML=
+`<div class="row"><span>Biomassa</span>
+<b>${bio.toFixed(1)} Kg</b></div>
+<div class="row"><span>Pakan sedino</span>
+<b>${pakan.toFixed(2)} Kg</b></div>
+<div class="row"><span>Sak pakan (3x)</span>
+<b>${(pakan/3).toFixed(2)} Kg</b></div>`}
+function hitungVolume(){let d=+$('kDia').value;
+let t=+$('kTinggi').value;
+let vol=3.14*(d/2)*(d/2)*t*1000;
+$('hasilVolume').innerHTML=
+`<div class="row"><span>Volume banyu</span>
+<b>${vol.toFixed(0)} liter</b></div>
+<div class="row"><span>Garam 1 ppt</span>
+<b>${(vol/1000).toFixed(1)} Kg</b></div>
+<div class="row"><span>Garam 2 ppt</span>
+<b>${(vol/500).toFixed(1)} Kg</b></div>`}
+gambarGrafik();function dosis(p,el){
+document.querySelectorAll('.dosis:not(.ping) button').forEach(b=>b.classList.remove('aktif'));
+el.classList.add('aktif');
+if(p)$('feed2').value=(hitung(k()).bio*p/(window.ping||3)/100).toFixed(2);
+else{$('feed2').value='';$('feed2').focus()}
+}
+function pingMakan(n,el){window.ping=n;document.querySelectorAll('.ping button').forEach(b=>b.classList.remove('aktif'));el.classList.add('aktif');let a=document.querySelector('.dosis:not(.ping) button.aktif');if(a)a.click()}function hapusRiwayat(i){if(confirm('Hapus catetan iki?')){k().riwayat.splice(i,1);k().samp=(k().riwayat||[]).map(r=>{let m=r.match(/(\d+\/\d+\/\d+).*Sampling ([\d.]+) gram, ([\d.]+) cm/);return m?[m[1],+m[2],+m[3]]:null}).filter(Boolean).reverse();save();go('kolam')}}function restok(){
+let i=$('addStok');
+if(i.style.display=='none'){i.style.display='block';i.focus();return}
+addStock();i.style.display='none';
+}
+setInterval(()=>{if(!db||!db.kolam||!db.kolam[db.sel])return;let x=k(),h=hitung(x);
+if($('totalPakanTxt'))$('totalPakanTxt').textContent=db.kolam.reduce((a,b)=>a+(+b.pakan||0),0).toFixed(1)+' Kg';
+if($('namaKolamPakan'))$('namaKolamPakan').textContent='🐟 '+x.nama;
+if($('infoKolamPakan'))$('infoKolamPakan').textContent='DOC '+h.doc+' • '+h.pop+' ekor • '+h.bio.toFixed(1)+' Kg';
+},500);function lompat(t){let e=[...document.querySelectorAll('#page-pakan h2,#page-pakan h3')].find(x=>x.textContent.includes(t));if(e)e.scrollIntoView({behavior:'smooth'})}</script><script>
+// Label kolom sing durung ana keterangan e
+[['feed','Pakan dina iki (Kg)'],['matiHari','Mati dina iki (ekor)'],
+['sBobot','Bobot sampling (gram)'],['sPanjang','Panjang sampling (cm)'],
+['feed2','Wenehi pakan (Kg)'],['addStok','Restok (Kg)'],
+['pKg','Panen (Kg)'],['pHarga','Rego per Kg (Rp)'],
+ ['bRp','Jumlah biaya (Rp)'],
+['eNama','Jeneng kolam'],['eTebar','Jumlah tebar (ekor)'],
+['eMati','Total mati (ekor)'],['eBobotAwal','Bobot awal (gram)'],
+['ePakan','Total pakan (Kg)'],['eStok','Stok pakan (Kg)'],
+['nNama','Jeneng kolam anyar'],['nDia','Diameter (meter)'],
+['nTebar','Jumlah tebar (ekor)'],['nBobot','Bobot awal (gram)']
+].forEach(([id,t])=>{let e=document.getElementById(id);if(!e)return;
+let l=document.createElement('div');l.textContent=t;
+l.style.cssText='font-size:13px;font-weight:600;margin:10px 0 2px';
+e.before(l)});
+
+// Pindah Tambah Kolam neng halaman Kolam
+let tk=[...document.querySelectorAll('.card')]
+.find(c=>c.textContent.includes('Tambah Kolam Anyar'));
+if(tk)document.getElementById('page-kolam').appendChild(tk);
+
+// Kartu ubah stok pakan
+let sc=document.createElement('div');sc.className='card';
+sc.innerHTML=`<h3>📦 Ubah Stok Pakan</h3>
+<p>Stok saiki: <b id="stokSaiki">0 Kg</b></p>
+<div style="font-size:13px;font-weight:600">Stok sing bener (Kg)</div>
+<input id="stokBaru" type="number" step="0.01" placeholder="Conto: 25,5">
+<button onclick="ubahStok()">💾 Simpen Stok Iki</button>
+<div class="duo">
+<button class="green" onclick="geserStok(1)">➕ Tambah</button>
+<button class="orange" onclick="geserStok(-1)">➖ Kurangi</button>
+</div><small>Simpen Stok Iki kanggo mbenerke nek kleru input. Tambah/Kurangi nganggo angka neng kolom kuwi.</small>`;
+let grid=document.querySelector('#page-pakan .grid');
+grid.after(sc);
+
+function ubahStok(){let v=parseFloat(document.getElementById('stokBaru').value);
+if(isNaN(v)||v<0)return alert('Isi stok sing bener sek mas');
+db.stok=Math.round(v*100)/100;save();
+alert('Stok wis diowahi dadi '+db.stok+' Kg mas')}
+function geserStok(a){let v=parseFloat(document.getElementById('stokBaru').value);
+if(isNaN(v)||v<=0)return alert('Isi jumlah e sek mas');
+db.stok=Math.max(0,Math.round((+db.stok+a*v)*100)/100);save();
+alert('Stok saiki '+db.stok+' Kg mas')}
+
+// Bunderke angka + warna untung/rugi
+setInterval(()=>{if(!db||!db.kolam)return;
+db.stok=Math.round((+db.stok||0)*100)/100;
+db.kolam.forEach(x=>x.pakan=Math.round((+x.pakan||0)*100)/100);
+let s=document.getElementById('stokSaiki');
+if(s)s.textContent=(+db.stok).toFixed(2).replace('.',',')+' Kg';
+let u=document.getElementById('kUntung');
+if(u){let minus=u.textContent.includes('-');
+u.style.color=minus?'#e5484d':'#0a7c66';
+u.textContent=u.textContent.replace('Rp-','-Rp')}
+['ePakan','eStok'].forEach(id=>{let e=document.getElementById(id);
+if(e&&document.activeElement!=e&&e.value)
+e.value=Math.round(parseFloat(e.value)*100)/100});
+},500);
+</script><script>
+let ku=document.getElementById('kUntung');
+if(ku){ku.style.fontSize='19px';ku.style.whiteSpace='nowrap'}
+</script><script>
+setInterval(()=>{try{gambarGrafik()}catch(e){}},1000);
+</script><script>
+gambarGrafik=function(){
+let c=document.getElementById('grafik');if(!c)return;
+let h=30+db.kolam.length*85;
+if(c.height!=h)c.height=h;
+let g=c.getContext('2d'),W=c.width;
+g.clearRect(0,0,W,h);
+let maks=Math.max(1,...db.kolam.flatMap(x=>[hitung(x).bio,+x.pakan||0]));
+db.kolam.forEach((x,i)=>{
+let y=15+i*85;
+g.fillStyle='#123';g.font='bold 15px sans-serif';
+g.fillText(x.nama,10,y+12);
+[[hitung(x).bio,'#0a7c66','Biomassa'],[+x.pakan||0,'#e8830c','Pakan']]
+.forEach(([v,warna,t],j)=>{
+let yy=y+22+j*28,bw=(W-150)*v/maks;
+g.fillStyle=warna;
+g.beginPath();g.roundRect(10,yy,Math.max(bw,4),18,6);g.fill();
+g.fillStyle='#123';g.font='13px sans-serif';
+g.fillText(t+' '+v.toFixed(1).replace('.',',')+' Kg',18+bw,yy+14);
+})})};
+gambarGrafik();
+</script><script>
+gambarGrafik=function(){
+let c=document.getElementById('grafik');if(!c)return;
+let h=30+db.kolam.length*85;
+if(c.height!=h)c.height=h;
+let g=c.getContext('2d'),W=c.width;
+g.clearRect(0,0,W,h);
+let maks=1;
+db.kolam.forEach(x=>{maks=Math.max(maks,hitung(x).bio,+x.pakan||0)});
+db.kolam.forEach(function(x,i){
+let y=15+i*85;
+g.fillStyle='#123';g.font='bold 15px sans-serif';
+g.fillText(x.nama,10,y+12);
+let data=[[hitung(x).bio,'#0a7c66','Biomassa'],[+x.pakan||0,'#e8830c','Pakan']];
+data.forEach(function(d,j){
+let v=d[0],yy=y+22+j*28,bw=(W-150)*v/maks;
+g.fillStyle=d[1];
+g.fillRect(10,yy,Math.max(bw,4),46);
+g.fillStyle='#123';g.font='13px sans-serif';
+g.fillText(d[2]+' '+v.toFixed(1).replace('.',',')+' Kg',18+bw,yy+14);
+})})};
+gambarGrafik();
+</script><script>
+let gdiv=document.createElement('div');
+let gcan=document.getElementById('grafik');
+gcan.style.display='none';gcan.after(gdiv);
+setInterval(function(){
+let maks=1;
+db.kolam.forEach(x=>{maks=Math.max(maks,hitung(x).bio,+x.pakan||0)});
+let html=db.kolam.map(function(x){
+let b=hitung(x).bio,p=+x.pakan||0;
+return '<b>'+x.nama+'</b>'
++'<div style="background:#0a7c66;color:#fff;border-radius:6px;padding:6px;white-space:nowrap;box-sizing:border-box;margin:4px 0;width:'
++Math.max(b/maks*100,46)+'%">Biomassa '+b.toFixed(1).replace('.',',')+' Kg</div>'
++'<div style="background:#e8830c;color:#fff;border-radius:6px;padding:6px;white-space:nowrap;box-sizing:border-box;margin:4px 0 14px;width:'
++Math.max(p/maks*100,46)+'%">Pakan '+p.toFixed(1).replace('.',',')+' Kg</div>';
+}).join('');
+if(gdiv.innerHTML!=html)gdiv.innerHTML=html;
+},1000);
+</script></body></html>
