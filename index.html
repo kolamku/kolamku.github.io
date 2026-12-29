@@ -12,11 +12,11 @@
 .wrap{padding:16px}.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 12px #0001}
-.stat small{color:#678}.stat b{color:#0a7c66;color:#0a7c66;color:#0a7c66;color:#0a7c66;color:#0a7c66;color:#0a7c66;display:block;font-size:21px;margin-top:6px}
+.stat small{color:#678}.stat b{color:#0a7c66;display:block;font-size:21px;margin-top:6px}
 input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #cbdde2;border-radius:11px;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:#0a7c66;color:#fff;font-weight:bold;font-size:16px;margin:7px 0}
 .green{background:#18a957}.orange{background:#f59e0b}.red{background:#e5484d}.grey{background:#e8f1f3;color:#123}
-.row b{color:#0a7c66}.row b{color:#0a7c66}.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf3f5}
+.row b{color:#0a7c66}.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf3f5}
 .kolam{background:#fff;border-radius:16px;padding:16px;margin:11px 0;box-shadow:0 3px 12px #0001}
 .kolam.aktif{outline:3px solid #0a7c66}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -3px 15px #0002;z-index:5}
@@ -572,7 +572,7 @@ setInterval(function(){
   if(db&&db.kolam[i])b.textContent=(i+1)+'. '+db.kolam[i].nama;
  });
 },700);
-document.querySelectorAll('.card').forEach(function(c){if(/Ubah Data Kolam Iki|Tambah Kolam Anyar/.test(c.textContent))document.getElementById('page-kolam').appendChild(c);});</script> <script>setInterval(()=>{document.querySelectorAll('button').forEach(b=>{let t=b.innerText.trim();if(t=='▲'||t=='▼')b.style.display='none'})},500)</script><script>setInterval(()=>{[document.getElementById('catTeks').parentNode,document.getElementById('jadwalList').parentNode].forEach((x,i)=>{let b=x.dataset.buka;x.style.cssText+=';box-sizing:border-box;margin:7px 0;padding:18px;'+(b?'width:100%;float:none;height:auto':'width:calc(50% - 6px);height:84px;float:'+(i?'right':'left'));let h=x.querySelector('h3');h.style.cssText+=';margin:0;white-space:nowrap;font-size:17px'})},300)</script><script>setInterval(()=>{let p=document.getElementById('page-kolam');p.style.paddingBottom='130px';let d=document.getElementById('jadwalList').parentNode;d.style.marginBottom='20px'},300)</script><script>setInterval(()=>{if(document.getElementById('btnBantuan'))return;let p=document.querySelector('#profilModal .card');if(!p)return;let w=document.createElement('button');w.className='green';w.textContent='💬 Kontak WA';w.onclick=()=>window.open('https://wa.me/6285150742506?text='+encodeURIComponent('Halo mas, takon soal KolamKu'));void(w);let b=document.createElement('button');b.id='btnBantuan';b.textContent='❓ Bantuan, Panduan & Privasi';b.onclick=()=>document.getElementById('modalBantuan').style.display='block';p.appendChild(b);let m=document.createElement('div');m.id='modalBantuan';m.className='modal';m.innerHTML=`<div class="card" style="max-height:85vh;overflow:auto"><h2>❓ Bantuan</h2><h3>📖 Panduan</h3><p>1. Tambah kolam neng menu Kolam, isi jeneng, tanggal tebar, jumlah tebar.<br>2. Wenehi pakan lan catet mati neng menu Kolam / Pakan.<br>3. Sampling bobot ben biomassa, FCR, lan dosis pakan keitung.<br>4. Biaya lan panen dicatet neng menu Keuangan / Panen.<br>5. Jadwal sortir, sampling, ganti banyu, panen digawe neng Jadwal.</p><h3>🔒 Privasi</h3><p>Data kolam kesimpen neng akunmu dewe lan ora ditampilke neng pengguna liyo. Aja wenehke kata sandimu neng sopo wae.</p><h3>💬 Kritik & Saran</h3><textarea id="kritikTeks" placeholder="Tulis kritik / saranmu..." style="width:100%;height:80px"></textarea><button class="green" onclick="kirimKritik()">Kirim Kritik</button><button class="grey" onclick="document.getElementById('modalBantuan').style.display='none'">Tutup</button></div>`;document.body.appendChild(m);window.kirimKritik=()=>{let t=document.getElementById('kritikTeks').value.trim();if(!t)return alert('Tulis disik mas');fs.collection('kritik').add({teks:t,tgl:new Date().toISOString(),email:(firebase.auth().currentUser||{}).email||''}).then(()=>{document.getElementById('kritikTeks').value='';alert('Matur nuwun, kritik e wis kesimpen')}).catch(e=>alert('Gagal: '+e.message))}},500)</script><script>
+document.querySelectorAll('.card').forEach(function(c){if(/Ubah Data Kolam Iki|Tambah Kolam Anyar/.test(c.textContent))document.getElementById('page-kolam').appendChild(c);});</script> <script>setInterval(()=>{document.querySelectorAll('button').forEach(b=>{let t=b.innerText.trim();if(t=='▲'||t=='▼')b.style.display='none'})},500)</script><script>setInterval(()=>{[document.getElementById('catTeks').parentNode,document.getElementById('jadwalList').parentNode].forEach((x,i)=>{let b=x.dataset.buka;x.style.cssText+=';box-sizing:border-box;margin:7px 0;padding:18px;'+(b?'width:100%;float:none;height:auto':'width:calc(50% - 6px);height:84px;float:'+(i?'right':'left'));let h=x.querySelector('h3');h.style.cssText+=';margin:0;white-space:nowrap;font-size:17px'})},300)</script><script>setInterval(()=>{let p=document.getElementById('page-kolam');p.style.paddingBottom='130px';let d=document.getElementById('jadwalList').parentNode;d.style.marginBottom='20px'},300)</script><script>setInterval(()=>{if(document.getElementById('btnBantuan'))return;let p=document.querySelector('#profilModal .card');if(!p)return;let w=document.createElement('button');w.className='green';w.textContent='💬 Kontak WA';w.onclick=()=>window.open('https://wa.me/6285150742506?text='+encodeURIComponent('Halo mas, takon soal KolamKu'));void(w);let b=document.createElement('button');b.id='btnBantuan';b.textContent='❓ Bantuan, Panduan & Privasi';b.onclick=()=>document.getElementById('modalBantuan').style.display='block';p.appendChild(b);let m=document.createElement('div');m.id='modalBantuan';m.className='modal';m.innerHTML=`<div class="card" style="max-height:85vh;overflow:auto"><h2>❓ Bantuan</h2><h3>📖 Panduan</h3><p>1. Tambah kolam neng menu Kolam, isi jeneng, tanggal tebar, jumlah tebar.<br>2. Wenehi pakan lan catet mati neng menu Kolam / Pakan.<br>3. Sampling bobot ben biomassa, FCR, lan dosis pakan keitung.<br>4. Biaya lan panen dicatet neng menu Keuangan / Panen.<br>5. Jadwal sortir, sampling, ganti banyu, panen digawe neng Jadwal.</p><h3>🔒 Privasi</h3><p>Data kolam kesimpen neng akunmu dewe lan ora ditampilke neng pengguna liyo. Aja wenehke kata sandimu neng sopo wae.</p><h3>💬 Kritik dan Saran</h3><textarea id="kritikTeks" placeholder="Tulis kritik / saranmu..." style="width:100%;height:80px"></textarea><button class="green" onclick="kirimKritik()">Kirim Kritik dan Saran</button><button class="grey" onclick="document.getElementById('modalBantuan').style.display='none'">Tutup</button></div>`;document.body.appendChild(m);window.kirimKritik=()=>{let t=document.getElementById('kritikTeks').value.trim();if(!t)return alert('Tulis disik mas');fs.collection('kritik').add({teks:t,tgl:new Date().toISOString(),email:(firebase.auth().currentUser||{}).email||''}).then(()=>{document.getElementById('kritikTeks').value='';alert('Matur nuwun, kritik e wis kesimpen')}).catch(e=>alert('Gagal: '+e.message))}},500)</script><script>
 setInterval(()=>{
   const btns=[...document.querySelectorAll('button')];
   const simpen=btns.find(b=>b.textContent.includes('Simpen Profil'));
@@ -618,8 +618,6 @@ setInterval(()=>{
     'Biaya lan panen dicatet neng menu Keuangan / Panen.':'Biaya dan hasil panen dicatat pada menu Keuangan / Panen.',
     'Jadwal sortir, sampling, ganti banyu, panen digawe neng Jadwal.':'Jadwal sortir, sampling, pergantian air, dan panen dibuat pada menu Jadwal.',
     'Data kolam kesimpen neng akunmu dewe lan ora ditampilke neng pengguna liyo. Aja wenehke kata sandimu neng sopo wae.':'Data kolam tersimpan pada akun Anda sendiri dan tidak ditampilkan kepada pengguna lain. Data pengguna tidak dijual dan tidak diberikan kepada pihak lain untuk keperluan periklanan. Jangan berikan kata sandi Anda kepada siapa pun.',
-    'Kritik & Saran':'Kritik dan Saran',
-    'Kirim Kritik':'Kirim Kritik dan Saran'
   };
   document.querySelectorAll('#modalBantuan *').forEach(e=>{
     if(e.children.length)return;
@@ -633,13 +631,6 @@ setInterval(()=>{
 },500);
 </script><script>
 setInterval(()=>{
-  document.querySelectorAll('button').forEach(b=>{
-    if(b.textContent.trim().startsWith('Kirim Kritik'))
-      b.textContent='Kirim Kritik dan Saran';
-  });
-},300);
-</script><script>
-setInterval(()=>{
   const m=document.getElementById('modalBantuan');
   if(!m||m.dataset.formal)return;
   if(!m.innerHTML.includes('Tambah kolam'))return;
@@ -651,19 +642,12 @@ setInterval(()=>{
     .replace('3. Sampling bobot ben biomassa, FCR, lan dosis pakan keitung.','3. Lakukan sampling bobot agar biomassa, FCR, dan dosis pakan dapat dihitung.')
     .replace('4. Biaya lan panen dicatet neng menu Keuangan / Panen.','4. Biaya dan hasil panen dicatat pada menu Keuangan / Panen.')
     .replace('5. Jadwal sortir, sampling, ganti banyu, panen digawe neng Jadwal.','5. Jadwal sortir, sampling, pergantian air, dan panen dibuat pada menu Jadwal.')
-    .replace('>Privasi<','>Kebijakan Privasi<');
+    .replace('>Kebijakan Privasi<','>Kebijakan Privasi<');
 },500);
 </script>
 
 
-<script>
-setInterval(()=>{
-  document.querySelectorAll('#modalBantuan *').forEach(e=>{
-    if(e.children.length===0&&e.textContent.trim()==='Privasi')
-      e.textContent='Kebijakan Privasi';
-  });
-},500);
-</script>
+
 <script>
 setInterval(()=>{
   const btns=[...document.querySelectorAll('button')];
@@ -685,7 +669,7 @@ setInterval(()=>{
   document.getElementById('kkHapusAkun').onclick=async()=>{
     const ketik=prompt('Ketik HAPUS untuk menghapus akun dan semua data:');
     if(ketik!=='HAPUS')return alert('Dibatalkan. Data tidak dihapus.');
-    try{if(window.firebase&&firebase.auth)await firebase.auth().currentUser.delete()}catch(e){}
+    try{const u=firebase.auth().currentUser;if(u){await firebase.firestore().collection('users').doc(u.uid).delete();await u.delete()}}catch(e){alert('Gagal mbusak akun. Mlebu maneh sek (logout terus login), banjur coba Hapus Akun maneh.');return}
     localStorage.clear();sessionStorage.clear();
     alert('Akun dan data di perangkat ini telah dihapus.');
     location.reload();
@@ -737,5 +721,5 @@ setInterval(()=>{
     if(t!==n.nodeValue)n.nodeValue=t;
   }
 },700);
-</script></script><script>const VERSI=2;setTimeout(()=>{fetch('version.json?t='+Date.now()).then(r=>r.json()).then(v=>{if(v.versi>VERSI){let d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#087f5f;color:#fff;padding:12px;text-align:center;font-weight:700';d.innerHTML='Ana versi anyar KolamKu <button style="margin-left:8px;padding:6px 14px;border:0;border-radius:8px;font-weight:700" onclick="location.href=location.pathname+\'?v=\'+Date.now()">Perbarui</button>';document.body.appendChild(d)}}).catch(()=>{})},1500)</script></body>
+</script><script>const VERSI=2;setTimeout(()=>{fetch('version.json?t='+Date.now()).then(r=>r.json()).then(v=>{if(v.versi>VERSI){let d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#087f5f;color:#fff;padding:12px;text-align:center;font-weight:700';d.innerHTML='Ana versi anyar KolamKu <button style="margin-left:8px;padding:6px 14px;border:0;border-radius:8px;font-weight:700" onclick="location.href=location.pathname+\'?v=\'+Date.now()">Perbarui</button>';document.body.appendChild(d)}}).catch(()=>{})},1500)</script></body>
 </html>
