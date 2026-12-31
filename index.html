@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>KolamKu v.7 - Catatan Budidaya Ikan</title>
+  <title>KolamKu v.8 - Catatan Budidaya Ikan</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="logo.jpg">
   <link rel="apple-touch-icon" href="logo.jpg">
@@ -222,7 +222,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
 <body>
   <div id="splash" class="splash">
     <img src="logo.jpg" alt="KolamKu" onerror="this.style.display='none'">
-    <b>KolamKu v.7</b>
+    <b>KolamKu v.8</b>
     <small>Menyiapkan data kolam...</small>
   </div>
 
@@ -252,7 +252,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
   <section id="onboardingModal" class="modal" hidden>
     <div class="card modal-card">
       <span class="badge">Panduan Cepat Pemula</span>
-      <h2>Selamat Datang di KolamKu v.7</h2>
+      <h2>Selamat Datang di KolamKu v.8</h2>
       <ol class="steps">
         <li><b>Lengkapi Profil & Wilayah</b> agar data usaha rapi.</li>
         <li><b>Pilih Kolam Awal</b> (buat kolam baru atau muat data contoh).</li>
@@ -762,7 +762,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <div id="docViewer" class="doc-box"></div>
         </div>
         <div class="footer-legal">
-          KolamKu v.7 • Kompatibel Arsip v.1
+          KolamKu v.8 • Kompatibel Arsip v.1
           <div>
             <button type="button" data-open-doc="panduan">Panduan</button>
             <button type="button" data-open-doc="tentang">Tentang</button>
@@ -1313,6 +1313,47 @@ const App = {
 
 document.addEventListener('DOMContentLoaded', () => App.init());
 
+
+const GeminiBudidaya = {
+  // Ganti dengan URL Cloudflare Worker Anda setelah deploy
+  ENDPOINT: 'https://kolamku-ai.hendrifbpro67.workers.dev',
+  topicRegex: /(ikan|lele|nila|patin|gurame|bawal|mas|kolam|bioflok|terpal|kocor|keramba|pakan|pelet|maggot|fcr|sr|survival|biomassa|sampling|doc|panen|benih|bibit|tebar|sortir|air|ph|amonia|nitrit|do|oksigen|aerasi|blower|probiotik|molase|dolomit|garam|flok|sifon|penyakit|jamur|bintik|kembung|megap|kanibal|luka|mati|obat|bep|hpp|modal|untung|rugi|harga|pengepul|setoran|pasar|kualitas)/i,
+  isAllowed(q) {
+    return this.topicRegex.test(String(q || ''));
+  },
+  async ask(question, kolam, db) {
+    if (!this.isAllowed(question)) {
+      return 'Maaf, asisten ini khusus membahas budidaya ikan air tawar (lele, nila, patin, gurame, bioflok, pakan, air, penyakit, panen, dan BEP). Silakan tanya seputar kolam Anda.';
+    }
+    if (!navigator.onLine || this.ENDPOINT.includes('YOUR-WORKER-URL')) {
+      return ExtraFeatures.answerAi(question, kolam, db);
+    }
+    const m = Calc.kolamMetrics(kolam);
+    const systemInstruction = [
+      'Kamu adalah asisten budidaya ikan air tawar untuk aplikasi KolamKu.',
+      'Jawab HANYA pertanyaan seputar budidaya ikan air tawar (lele, nila, patin, gurame, bawal, mas, bioflok, pakan, FCR, kualitas air, penyakit, panen, HPP, BEP).',
+      'Tolak sopan pertanyaan di luar topik tersebut dan arahkan kembali ke budidaya ikan air tawar.',
+      'Jawab ringkas, praktis, dan dalam bahasa Indonesia.'
+    ].join(' ');
+    const contextKolam = `Konteks kolam aktif: ${kolam.nama} (${kolam.iwak || 'Lele'}, ${kolam.sistem || 'Bioflok'}), DOC ${m.doc} hari, populasi ${m.pop} ekor, SR ${m.sr.toFixed(1)}%, biomassa ${m.bio.toFixed(1)} kg, pakan ${Number(kolam.pakan || 0).toFixed(1)} kg, FCR ${m.fcr ? m.fcr.toFixed(2) : '-'}, stok pakan ${Number(db.stok || 0).toFixed(1)} kg.`;
+    try {
+      const res = await fetch(this.ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction,
+          prompt: `${contextKolam}\nPertanyaan: ${question}`
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      return data.text || ExtraFeatures.answerAi(question, kolam, db);
+    } catch {
+      return ExtraFeatures.answerAi(question, kolam, db) + ' (mode offline/cadangan)';
+    }
+  }
+};
+
 const ExtraFeatures = {
   chartMode: 'bobot',
   ensureData(db) {
@@ -1614,14 +1655,19 @@ const ExtraFeatures = {
       document.getElementById('btnAskAi').click();
     });
   });
-  document.getElementById('btnAskAi')?.addEventListener('click', () => {
+  document.getElementById('btnAskAi')?.addEventListener('click', async () => {
     const inp = document.getElementById('aiInput');
+    const replyBox = document.getElementById('aiReply');
+    const btn = document.getElementById('btnAskAi');
     const q = inp.value.trim();
     if (!q || !App.state.db) return;
     ExtraFeatures.ensureData(App.state.db);
-    const a = ExtraFeatures.answerAi(q, App.k(), App.state.db);
+    if (btn) { btn.disabled = true; btn.textContent = 'Memikirkan...'; }
+    if (replyBox) replyBox.textContent = 'Menyiapkan jawaban budidaya...';
+    const a = await GeminiBudidaya.ask(q, App.k(), App.state.db);
     App.state.db.aiChat.unshift({ q, a, tgl: new Date().toLocaleDateString('id-ID') });
     inp.value = '';
+    if (btn) { btn.disabled = false; btn.textContent = 'Kirim Pertanyaan'; }
     App.save();
   });
 
@@ -1948,7 +1994,7 @@ const ProFeatures = {
 const LegalDocs = {
   docs: {
     panduan: {
-      title: 'Panduan Penggunaan KolamKu v.7',
+      title: 'Panduan Penggunaan KolamKu v.8',
       body: `1. Profil & Kolam: Isi nama usaha di tab Lainnya, lalu buat kolam atau muat Data Contoh.
 2. Catat Harian: Input pakan di tab Pakan (otomatis mengurangi stok), kematian & sampling di tab Kolam.
 3. Kualitas Air: Masukkan pH, suhu, amonia, dan DO untuk saran otomatis (pH ideal 6,5 - 8,5).
@@ -1956,7 +2002,7 @@ const LegalDocs = {
 5. Cadangan: Gunakan Export JSON secara berkala sebelum membersihkan cache browser.`
     },
     tentang: {
-      title: 'Tentang KolamKu v.7',
+      title: 'Tentang KolamKu v.8',
       body: `KolamKu adalah aplikasi catatan budidaya ikan (Lele, Nila, Patin, Gurame, Bawal, Mas) yang dirancang agar ringan di HP, mendukung mode offline-first, dan menyatukan fitur inti v.1 (Grafik, Pasar, Analisa AI, Jadwal, Obat, & Laporan).
 Arsitektur: Single-file PWA untuk GitHub Pages + Firebase Auth & Firestore (users/{uid}).`
     },
@@ -2024,7 +2070,7 @@ document.addEventListener('DOMContentLoaded', () => LegalDocs.init());
     window.addEventListener('error', function (e) {
       var s = document.getElementById('splash');
       if (s && !s.hidden) {
-        s.innerHTML = '<img src="logo.jpg" alt="KolamKu" style="width:96px;border-radius:16px"><b>KolamKu v.7</b><small style="color:#b00020;padding:0 16px;text-align:center">Peringatan: ' + (e.message || 'cek koneksi/SDK') + '</small>';
+        s.innerHTML = '<img src="logo.jpg" alt="KolamKu" style="width:96px;border-radius:16px"><b>KolamKu v.8</b><small style="color:#b00020;padding:0 16px;text-align:center">Peringatan: ' + (e.message || 'cek koneksi/SDK') + '</small>';
       }
     });
     setTimeout(function () {
