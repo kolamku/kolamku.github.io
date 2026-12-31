@@ -238,6 +238,12 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
 .auth-card input:focus{outline:2px solid #35b978;border-color:#35b978;background:#fff}
 #btnLogin{background:linear-gradient(135deg,#12b76a,#067a4b);border-radius:16px;padding:16px;font-size:17px;font-weight:800;box-shadow:0 10px 22px rgba(6,122,75,.35);margin-top:8px}
 #btnRegister{border-radius:16px;padding:15px;font-size:16px;font-weight:800;border:2px solid #0a8a55;color:#067a4b;background:#fff}
+
+/* Menu bawah aktif */
+.bottom-nav button{color:#8a978f;opacity:.75;border-radius:16px;margin:4px 2px;transition:all .2s}
+.bottom-nav button span{filter:grayscale(70%);opacity:.7;transition:all .2s}
+.bottom-nav button.active{background:linear-gradient(135deg,#12b76a,#067a4b);color:#fff;opacity:1;font-weight:800;box-shadow:0 6px 16px rgba(6,122,75,.35);transform:translateY(-4px)}
+.bottom-nav button.active span{filter:none;opacity:1;transform:scale(1.18)}
 </style>
 </head>
 <body>
@@ -722,7 +728,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
       <section id="page-lainnya" class="page">
 
         <div class="jump-bar" id="lainnyaJump">
-          <button type="button" class="jump-btn active" data-jump="page-lainnya .card:nth-of-type(2)">Profil</button>
+          <button type="button" class="jump-btn active" data-jump="#page-lainnya .card:nth-of-type(2)">Profil</button>
           <button type="button" class="jump-btn" data-jump="#hppPakanCard">HPP Pakan</button>
           <button type="button" class="jump-btn" data-jump="#pengepulCard">Pengepul &amp; Setoran</button>
           <button type="button" class="jump-btn" data-jump="#checklistCard">Checklist</button>
@@ -755,7 +761,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
             <button id="btnExportJson" type="button" class="btn-outline">⬇️ Simpan Cadangan (File)</button>
             <button id="btnRestoreBackup" type="button" class="btn-soft">↩️ Pulihkan Cadangan</button>
           </div>
-          <button id="btnLogout" type="button" class="btn-danger">Keluar / Logout</button>
+          
         </div>
 
 
@@ -838,7 +844,8 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           </div>
         </div>
 
-      <div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+      <div style="padding:4px 2px 2px"><button id="btnLogout" type="button" class="btn-danger" style="width:100%;padding:16px;border-radius:16px;font-size:16px;font-weight:800">🚪 Keluar / Logout</button></div>
+<div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
 <div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
 <div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
 <div><button type="button" data-open-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
@@ -1102,7 +1109,8 @@ const App = {
     this.k().riwayat = this.k().riwayat || [];
     this.k().riwayat.unshift(`${new Date().toLocaleDateString('id-ID')} - ${msg}`);
   },
-  go(page, focusId) {
+  go(page, focusId, fromHistory) {
+    if (!fromHistory && history.state?.kkPage !== page) { history.pushState({ kkPage: page }, ''); window.__kkDepth = (window.__kkDepth || 0) + 1; }
     this.state.activePage = page;
     sessionStorage.setItem('kk_page', page);
     UI.render(this.state);
@@ -1383,7 +1391,31 @@ const App = {
   }
 };
 
-document.addEventListener('DOMContentLoaded', () => App.init());
+document.addEventListener('DOMContentLoaded', () => { history.replaceState({ kkPage: App.state.activePage }, ''); App.init(); });
+  window.addEventListener('popstate', (e) => {
+    const modal = document.getElementById('legalModal');
+    if (modal && !modal.hidden) { modal.hidden = true; history.pushState({ kkPage: App.state.activePage }, ''); return; }
+    if ((window.__kkDepth || 0) > 0) {
+      window.__kkDepth--;
+      const page = e.state?.kkPage;
+      if (page && page !== App.state.activePage) App.go(page, null, true);
+      return;
+    }
+    const now = Date.now();
+    if (now - (window.__kkExitAt || 0) < 2500) { history.back(); return; }
+    window.__kkExitAt = now;
+    history.pushState({ kkPage: App.state.activePage }, '');
+    let toast = document.getElementById('kkExitToast');
+    if (!toast) {
+      toast = document.createElement('div'); toast.id = 'kkExitToast';
+      toast.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#123528;color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;font-weight:700;z-index:9999;box-shadow:0 10px 25px rgba(0,0,0,.3);white-space:nowrap';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = 'Ketuk kembali sekali lagi untuk keluar';
+    toast.style.display = 'block';
+    clearTimeout(window.__kkToastTimer);
+    window.__kkToastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2500);
+  });
 
 
 const GeminiBudidaya = {
@@ -2040,7 +2072,9 @@ const ProFeatures = {
         document.querySelectorAll('#lainnyaJump .jump-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const target = document.querySelector(btn.dataset.jump);
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const page = target?.closest('.page');
+        if (page && page.hidden) document.querySelector('[data-go="' + page.id.replace('page-','') + '"]')?.click();
+        setTimeout(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       });
     });
   }
