@@ -61,7 +61,20 @@ button{border-radius:16px;padding:15px}
 .plus{width:44px!important}
 #kkSplash{position:fixed;inset:0;background:linear-gradient(160deg,#087f5f,#0aa06e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;font-size:34px;font-weight:800}
 #kkSplash small{font-size:14px;font-weight:400;margin-top:10px;letter-spacing:2px}
-</style><style>body{overflow-anchor:none}.page{min-height:70vh}canvas{max-width:100%}</style><style>.top img{display:none}#page-pakan>.dosis{position:static!important}</style><style>*{box-shadow:none!important}.card,.stat,.kolam{border:1px solid #dcefe4}</style></head><body><script>localStorage.setItem('kk_bahasa','id')</script><script>(function(){var asli=window.setInterval;window.setInterval=function(f,t){return asli(f,Math.max(t||0,2500))}})()</script><script>function kkT(jv,id){return (localStorage.getItem('kk_bahasa')||'id')==='id'?id:jv}</script><script>var $=function(id){return document.getElementById(id)};</script>
+</style><style>body{overflow-anchor:none}.page{min-height:70vh}canvas{max-width:100%}</style><style>.top img{display:none}#page-pakan>.dosis{position:static!important}</style><style>*{box-shadow:none!important}.card,.stat,.kolam{border:1px solid #dcefe4}</style></head><body><script>
+/* KolamKu fix 1: anti berkedip/tumpuk - ora nggambar ulang nek isine podo */
+(function(){
+ var lastHTML=new WeakMap(),lastText=new WeakMap();
+ var dHTML=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+ if(dHTML&&dHTML.set){Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:dHTML.enumerable,get:dHTML.get,set:function(v){v=String(v);if(lastHTML.get(this)===v)return;lastHTML.set(this,v);dHTML.set.call(this,v)}})}
+ var dText=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+ if(dText&&dText.set){Object.defineProperty(Node.prototype,'textContent',{configurable:true,enumerable:dText.enumerable,get:dText.get,set:function(v){if(this.nodeType===1){if(lastText.get(this)===String(v))return;lastText.set(this,String(v))}dText.set.call(this,v)}})}
+ var asliAppend=Node.prototype.appendChild;
+ Node.prototype.appendChild=function(n){if(n&&n.parentNode===this)return n;return asliAppend.call(this,n)};
+ var asliInsert=Node.prototype.insertBefore;
+ Node.prototype.insertBefore=function(n,r){if(n&&n.parentNode===this&&n.nextSibling===r)return n;return asliInsert.call(this,n,r)};
+})();
+</script><script>localStorage.setItem('kk_bahasa','id')</script><script>(function(){var asli=window.setInterval;window.setInterval=function(f,t){return asli(f,Math.max(t||0,2500))}})()</script><script>function kkT(jv,id){return (localStorage.getItem('kk_bahasa')||'id')==='id'?id:jv}</script><script>var $=function(id){return document.getElementById(id)};</script>
 <div id="kkSplash" style="z-index:9999"><img src="logo.jpg?v=68" style="width:130px;height:130px;border-radius:28px;object-fit:cover;margin-bottom:14px">KolamKu<small>Koncone Wong Kolam</small></div><div id="loginCard" class="card" style="display:none"><div class="kk-hero" style="display:none"><div class="iwak">🐟🐠🐡</div><b>Koncone Wong Kolam</b></div><img src="logo.jpg?v=68" onerror="this.outerHTML='<div style=&quot;width:88px;height:88px;border-radius:50%;background:#e6f4ea;display:flex;align-items:center;justify-content:center;font-size:46px;margin:0 auto 8px&quot;>🐟</div>'" style="width:88px;height:88px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 8px"><div style="text-align:center;font-weight:800;color:#075e46;letter-spacing:2px">Koncone Wong Kolam</div><h1 style="text-align:center;font-size:38px;color:#075e46;margin:14px 0 4px">Selamat Datang<br>di <span style="color:#0aa06e">KolamKu</span></h1><p class="kk-sub" style="text-align:center">Aplikasi Catatan <b>Kolam Lele</b><br><b>Bioflok</b> dan Kocor<br><span id="kkLoginSub">Masuk untuk mengelola kolam ikan Anda.</span></p>
 <div class="kk-basa" style="display:none"><button type="button" id="kkBasaId" onclick="kkSetBasa('id')">Indonesia</button><button type="button" id="kkBasaJv" onclick="kkSetBasa('jv')">Jawa</button></div>
 <script>
@@ -333,8 +346,8 @@ document.getElementById('kkBEP').innerHTML=h.bio>0?('<b>'+x.nama+'</b><br>Modal 
 <small>Panduan iki gae pertolongan pertama petani pemula, dudu gantine pemeriksaan penyuluh utawa dokter iwak nek mati akeh.</small>
 <script>
 function kkFilterPanduan(){var q=$('kkCariPanduan').value.toLowerCase();document.querySelectorAll('.kkPanduan').forEach(function(e){e.style.display=e.textContent.toLowerCase().includes(q)?'':'none'})}
-function kkSimpenPH2(){var ph=+$('kkPH2').value;if(!ph)return alert('Isi pH dulu');(k().banyuRiwayat=k().banyuRiwayat||[]).unshift({tgl:new Date().toLocaleDateString('id-ID'),ph:ph,suhu:'',amonia:'',dox:'',warna:'Saka Panduan'});catet('Banyu pH '+ph);save();alert('pH wis kesimpen neng '+k().nama)}
-setInterval(function(){var ph=+$('kkPH2').value;if(!ph)return;$('kkPH2Info').textContent=ph<6.5?'pH kecendeken, kurangi pakan lan dolomit alon-alon.':ph>8.5?'pH keduwuren, kurangi pakan lan ganti banyu sebagian.':'pH aman gae iwak.'},600);
+function kkSimpenPH2(){var e=$('kkPH2');if(!e)return;var ph=+e.value;if(!ph)return alert('Isi pH dulu');(k().banyuRiwayat=k().banyuRiwayat||[]).unshift({tgl:new Date().toLocaleDateString('id-ID'),ph:ph,suhu:'',amonia:'',dox:'',warna:'Saka Panduan'});catet('Banyu pH '+ph);save();alert('pH wis kesimpen neng '+k().nama)}
+setInterval(function(){var e=$('kkPH2');if(!e)return;var ph=+e.value;if(!ph||!$('kkPH2Info'))return;$('kkPH2Info').textContent=ph<6.5?'pH kecendeken, kurangi pakan lan dolomit alon-alon.':ph>8.5?'pH keduwuren, kurangi pakan lan ganti banyu sebagian.':'pH aman gae iwak.'},600);
 </script></section>
 <section id="page-lainnya" class="page"><h2>Lainnya</h2><div class="card kk-short"><button onclick="go('pasar')">🛒<br>Pasar</button><button onclick="go('panduan')">📖<br>Panduan</button></div><div class="card" id="kkNotifCard"><h3>🔔 Notifikasi <span id="kkNotifCount"></span></h3>
 <div id="kkNotifList"></div>
@@ -533,7 +546,7 @@ let doc=Math.max(0,Math.floor((new Date()-new Date(x.tgl))/864e5));
 return{pop:pop,bio:bio,doc:doc,
 fcr:tambah>0?x.pakan/tambah:0,
 sr:x.tebar?pop/x.tebar*100:0,
-modal:(x.biaya||[]).reduce((a,b)=>a+b[1],0)}}function render(){if(!db)return;db.profil=db.profil||{};db.kolam=db.kolam||[];if(!db.kolam.length)db.kolam=[{nama:'Kolam 1',tebar:0,mati:0,bobotAwal:0,bobot:0,pakan:0,biaya:[],panenKg:0,panenRp:0,riwayat:[],tgl:new Date().toISOString().slice(0,10)}];if(db.sel>=db.kolam.length||db.sel<0)db.sel=0;renderJadwal();let x=k()||db.kolam[0],h=hitung(x);
+modal:(x.biaya||[]).reduce((a,b)=>a+(+b[1]||0),0)}}function render(){if(!db)return;db.profil=db.profil||{};db.kolam=db.kolam||[];if(!db.kolam.length)db.kolam=[{nama:'Kolam 1',tebar:0,mati:0,bobotAwal:0,bobot:0,pakan:0,biaya:[],panenKg:0,panenRp:0,riwayat:[],tgl:new Date().toISOString().slice(0,10)}];if(db.sel>=db.kolam.length||db.sel<0)db.sel=0;renderJadwal();let x=k()||db.kolam[0],h=hitung(x);
 $('namaTxt').innerHTML='<img src="logo.jpg?v=68" style="width:30px;height:30px;border-radius:50%;vertical-align:-8px;object-fit:cover"> '+((db.profil&&db.profil.nama)||'KolamKu');
 $('pemilikTxt').textContent=
 ((db.profil&&db.profil.pemilik)?'Pemilik: '+db.profil.pemilik:'')+
@@ -1222,7 +1235,7 @@ t.style.display=(p==='dasbor')?'flex':'none'},300);
 // wajib profil: menu liyo dikunci
 var kkGoAsli=go;go=function(p){try{
 var app=document.getElementById('app');
-if(window.kkDataSiap&&app&&app.style.display==='block'&&db&&p!=='lainnya'){
+if(window.kkDataSiap&&app&&app.style.display==='block'&&db&&p!=='lainnya'&&p!=='profil'){
 var pr=db.profil||{};
 if(!(pr.nama&&pr.provinsi&&pr.kabupaten&&pr.kecamatan)){
 kkGoAsli('lainnya');sessionStorage.setItem('kk_page','lainnya');
@@ -1335,7 +1348,7 @@ d.innerHTML='<h2 style="color:#075e46;margin:8px 0 2px" id="kkSalam">Selamat pag
 +'<div style="background:#f0eafd">Amonia<div class="kkAngka" id="kkBAmonia">-</div></div>'
 +'<div style="background:#e6f4ea">DO<div class="kkAngka" id="kkBDO">-</div></div></div></div>'
 +'<div class="kkB3"><div>FCR<div class="kkAngka" id="kkBFCR">-</div></div><div>Rata-rata Bobot<div class="kkAngka" id="kkBBobot">0 gram</div></div><div>Estimasi Panen<div class="kkAngka" id="kkBPanen">0 kg</div></div></div>'
-+'<div class="kkQuick"><button onclick="go(\'pakan\')"><span>🟢</span>Makani</button><button onclick="go(\'kolam\')"><span>🔵</span>Sampling</button><button onclick="go(\'keuangan\')"><span>🟠</span>Biaya</button><button onclick="go(\'kolam\')"><span>🟣</span>Catat</button></div>';
++'<div class="kkQuick"><button onclick="kkPintas(\'pakan\')"><span>🍽️</span>Memberi Pakan</button><button onclick="kkPintas(\'kolam\',\'kkSBobot\')"><span>⚖️</span>Sampling</button><button onclick="kkPintas(\'keuangan\')"><span>💰</span>Biaya</button><button onclick="kkPintas(\'kolam\',\'kkMati\')"><span>📝</span>Catat Mati</button></div>';
 page.insertBefore(d,page.children[1])})();
 (function kkUpdBeranda(){try{
 if(db&&db.kolam&&db.kolam.length){var x=(typeof k==='function'&&k())||db.kolam[0],h=hitung(x);
@@ -1747,12 +1760,11 @@ Object.keys(heads).forEach(function(id){
 var login=document.getElementById('loginCard');
 if(login&&!document.getElementById('k68DaftarProfil')){
  var box=document.createElement('div');box.id='k68DaftarProfil';box.style.display='none';
- box.innerHTML='<hr style="border:0;border-top:1px solid #d9f2e2;margin:16px 0"><b style="color:#075e46">Sekalian isi profil usaha</b>'
+ box.innerHTML='<hr style="border:0;border-top:1px solid #d9f2e2;margin:16px 0"><b style="color:#075e46;display:block;margin-bottom:4px">Sekalian isi profil usaha</b>'
  +'<label>Nama Usaha</label><input id="k68Nama" placeholder="Contoh: Berkah Mandiri">'
  +'<label>Provinsi</label><input id="k68Prov" placeholder="Jawa Tengah">'
  +'<label>Kabupaten</label><input id="k68Kab" placeholder="Karanganyar">'
- +'<label>Kecamatan</label><input id="k68Kec" placeholder="Mojogedang">'
- +'<label>Nomor WhatsApp (boleh kosong)</label><input id="k68WA" inputmode="tel" placeholder="08xxxxxxxxxx"><small style="color:#567">Diisi nanti saat mau jual atau beli di Pasar.</small>';
+ +'<label>Kecamatan</label><input id="k68Kec" placeholder="Mojogedang">';
  var btns=login.querySelectorAll('button');
  btns.forEach(function(b){
   if(b.textContent.indexOf('Daftar Akun Baru')>-1){b.before(box);b.textContent='Belum punya akun? Daftar';
@@ -1760,7 +1772,7 @@ if(login&&!document.getElementById('k68DaftarProfil')){
      if(box.style.display==='none'){box.style.display='block';b.textContent='Daftar';b.style.background='#0aa06e';b.style.color='#fff';box.scrollIntoView({behavior:'smooth'});return}
      var nama=document.getElementById('k68Nama').value.trim();
      if(!nama){alert('Isi Nama Usaha dulu');return}
-     localStorage.setItem('k68_profil_baru',JSON.stringify({nama:nama,provinsi:document.getElementById('k68Prov').value.trim(),kabupaten:document.getElementById('k68Kab').value.trim(),kecamatan:document.getElementById('k68Kec').value.trim(),wa:document.getElementById('k68WA').value.trim()}));
+     localStorage.setItem('k68_profil_baru',JSON.stringify({nama:nama,provinsi:document.getElementById('k68Prov').value.trim(),kabupaten:document.getElementById('k68Kab').value.trim(),kecamatan:document.getElementById('k68Kec').value.trim(),wa:''}));
      daftar();
    };
   }
@@ -1775,6 +1787,429 @@ setInterval(function(){try{
  }
 }catch(e){}},800);
 })();
+</script>
+<style>
+#kkKeuAnyar>h2,#kkKeuAnyar>p{display:none!important}
+#page-keuangan>.grid{display:none!important}
+#kkBEP{display:none!important}
+#katB{flex-wrap:wrap!important;overflow:visible!important}
+#katB button{width:auto!important;flex:0 0 auto;padding:9px 16px!important;margin:0!important}
+#tKeluar,#tMasuk{width:auto!important;margin:0!important}
+</style>
+<script>
+/* KolamKu fix 3b: Keuangan + Sampling + tombol kembali HP */
+(function(){
+ // 4. Sampling pindah saka Panen menyang Kolam, model sing neng Panen sing dienggo
+ var samp=document.getElementById('kkSampInfo');
+ if(samp){var card=samp.closest('.card'),kolam=document.getElementById('page-kolam');
+  if(card&&kolam&&card.parentNode!==kolam){var anyar=document.getElementById('kkKolamAnyar');
+   if(anyar&&anyar.nextSibling)kolam.insertBefore(card,anyar.nextSibling);else kolam.appendChild(card)}}
+ // sampling lawas neng Kolam didelikake
+ ['sBobot','sPanjang'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
+ document.querySelectorAll('button[onclick="sampling()"]').forEach(function(b){b.style.display='none'});
+ // 2. Tambah Biaya luwih simpel: tanggal, kolam, catatan
+ var bRp=document.getElementById('bRp');
+ if(bRp&&!document.getElementById('bTgl')){
+  var d=document.createElement('div');
+  d.innerHTML='<label>Tanggal</label><input id="bTgl" type="date"><label>Kolam</label><select id="bKolam"></select><input id="bCatatan" placeholder="Catatan (boleh kosong)">';
+  bRp.after(d);
+  document.getElementById('bTgl').value=new Date().toISOString().slice(0,10);
+ }
+ function isiKolam(){var sel=document.getElementById('bKolam');if(!sel||typeof db==='undefined'||!db||!db.kolam)return;
+  var html=db.kolam.map(function(x,i){return '<option value="'+i+'">'+x.nama+'</option>'}).join('');
+  if(sel.innerHTML!==html){sel.innerHTML=html;sel.value=db.sel||0}}
+ setInterval(isiKolam,1000);isiKolam();
+ var asliBiaya=window.addBiaya;
+ window.addBiaya=function(){
+  var nama=document.getElementById('bNama'),rp=document.getElementById('bRp');
+  if(!nama.value)nama.value='Pakan';
+  rp.value=String(rp.value).replace(/[^0-9]/g,'');
+  if(!rp.value||+rp.value<=0)return alert('Isi jumlah biayanya dulu');
+  var sel=document.getElementById('bKolam');if(sel&&sel.value!=='')db.sel=+sel.value;
+  var namaAsli=nama.value,cat=document.getElementById('bCatatan'),tgl=document.getElementById('bTgl');
+  if(cat&&cat.value.trim())nama.value=namaAsli+' - '+cat.value.trim();
+  if(tgl&&tgl.value)nama.value=nama.value+' ('+tgl.value.split('-').reverse().join('/')+')';
+  asliBiaya();nama.value=namaAsli;if(cat)cat.value='';rp.value='';
+  alert('Biaya sudah tersimpan');
+ };
+ // 3. Angka nduwur (Pantau Biaya) melu data ngisor, ora ngenteni login
+ function rpFmt(v){return 'Rp'+Math.round(v).toLocaleString('id-ID')}
+ setInterval(function(){try{
+  if(typeof db==='undefined'||!db||!db.kolam)return;
+  var kat={Pakan:0,Bibit:0,Listrik:0,Lainnya:0},total=0,bio=0;
+  db.kolam.forEach(function(x){bio+=hitung(x).bio;(x.biaya||[]).forEach(function(b){
+   var rp=+b[1]||0;if(rp<=0)return;total+=rp;var n=(b[0]||'').toLowerCase();
+   if(n.indexOf('pakan')>-1)kat.Pakan+=rp;else if(n.indexOf('bibit')>-1)kat.Bibit+=rp;
+   else if(n.indexOf('listrik')>-1)kat.Listrik+=rp;else kat.Lainnya+=rp})});
+  var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v};
+  set('kkKeuTotal',rpFmt(total));set('kkKeuPakan',rpFmt(kat.Pakan));set('kkKeuBibit',rpFmt(kat.Bibit));
+  set('kkKeuListrik',rpFmt(kat.Listrik));set('kkKeuLain',rpFmt(kat.Lainnya));
+  var bep=document.getElementById('kkKeuBEP');
+  if(bep)bep.innerHTML=(bio>0?rpFmt(total/bio):'Rp0')+' <small style="font-size:18px">/ kg</small>';
+  set('kkKeuBEPInfo',bio>0?'Biaya '+rpFmt(total)+' dibagi biomassa '+bio.toFixed(1).replace('.',',')+' kg':'Biomassa belum ada, BEP belum bisa dihitung');
+ }catch(e){}},800);
+ // 5. Tombol kembali HP: bali menu sakdurunge (utamane saka Panen)
+ var tumpuk=[],saiki=sessionStorage.getItem('kk_page')||'dasbor',sakaBack=false;
+ var goAsli=window.go;
+ window.go=function(p){
+  if(!sakaBack&&p!==saiki){tumpuk.push(saiki);try{history.pushState({kkPage:p},'')}catch(e){}}
+  saiki=p;goAsli(p);
+ };
+ window.addEventListener('popstate',function(){
+  if(!tumpuk.length)return;
+  var bali=tumpuk.pop();sakaBack=true;window.go(bali);sakaBack=false;
+ });
+})();
+</script>
+<style>
+html,body{overflow-x:hidden!important;max-width:100vw}
+#page-keuangan{overflow-x:hidden!important;max-width:100vw;box-sizing:border-box}
+#page-keuangan .kkB4{display:flex!important;overflow-x:auto!important;overflow-y:hidden;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+#page-keuangan .kkB4>div{flex:0 0 118px;min-width:118px;box-sizing:border-box}
+#chips{display:none!important}
+#page-kolam .kkHead68{display:none!important}
+</style>
+<script>
+/* KolamKu fix 3c - tombol Pulihkan Data ditinggal sek, didandani mengko */
+(function(){
+ document.querySelectorAll('button').forEach(function(b){
+  if(/^\s*←\s*Kembali\s*$/.test(b.textContent))b.remove();
+ });
+})();
+</script>
+<style>
+#kkPanduanAnyar>h2,#kkPanduanAnyar>p{display:none!important}
+</style>
+<script>
+/* KolamKu fix 04: Panduan & AI */
+(function(){
+ var page=document.getElementById('page-panduan');if(!page)return;
+ // kolom goleki lawas didelikake, id dobel dibuang ben sing anyar iso dienggo
+ var inputs=page.querySelectorAll('#kkCariPanduan');
+ inputs.forEach(function(inp){
+  if(!document.getElementById('kkPanduanAnyar').contains(inp)){inp.id='kkCariPanduanLawas';inp.style.display='none'}
+ });
+ // goleki sisan nyaring panduan penyakit lawas neng ngisor
+ var renderAsli=window.kkRenderPanduan;
+ window.kkRenderPanduan=function(){
+  renderAsli();
+  var q=(document.getElementById('kkCariPanduan').value||'').toLowerCase();
+  page.querySelectorAll('.kkPanduan').forEach(function(e){
+   e.style.display=e.textContent.toLowerCase().indexOf(q)>-1?'':'none'});
+ };
+ // tab: Tanya AI mung nampilke AI, Panduan mung nampilke panduan
+ window.k67Tab=function(i,btn){
+  document.querySelectorAll('.kkTab67 button').forEach(function(b){b.classList.remove('aktif')});
+  btn.classList.add('aktif');
+  document.getElementById('k67TabAI').style.display=i?'block':'none';
+  Array.prototype.forEach.call(page.children,function(c){
+   if(c.id!=='k67AI')c.style.display=i?'none':'';
+  });
+ };
+ var tanya=document.getElementById('k67Tanya');
+ if(tanya)tanya.addEventListener('keydown',function(e){if(e.key==='Enter')k67Jawab()});
+})();
+</script>
+<style>
+#kkLainnyaAnyar>h2,#kkLainnyaAnyar>p{display:none!important}
+</style>
+<script>
+/* KolamKu fix 05-06: pH neng Kolam + Lainnya resik */
+(function(){
+ // 1. Cek pH nyasar neng Panduan dibuang, pH mung neng Kolam > Kualitas Air
+ var ph2=document.getElementById('kkPH2');
+ if(ph2){var c=ph2.closest('.card');if(c)c.remove()}
+ var ph=document.getElementById('kkPH');
+ if(ph){ph.type='text';ph.setAttribute('inputmode','decimal');ph.placeholder='pH air, contoh 6,8'}
+ var banyuAsli=window.kkAddBanyu;
+ window.kkAddBanyu=function(){
+  var v=String(document.getElementById('kkPH').value).trim().replace(',','.');
+  var n=parseFloat(v);
+  if(!v||isNaN(n))return alert('Isi pH dulu, lainnya boleh kosong');
+  if(n<0||n>14)return alert('pH '+v.replace('.',',')+' tidak masuk akal. Tulis pakai koma, contoh 6,8');
+  document.getElementById('kkPH').value=n;
+  banyuAsli();
+ };
+ // 2+3. Lainnya: judul dobel, menu dobel neng ngisor dibuang
+ var lain=document.getElementById('page-lainnya');if(!lain)return;
+ var anyar=document.getElementById('kkLainnyaAnyar');
+ if(anyar){
+  anyar.querySelectorAll('.kkMenuRow').forEach(function(b){b.remove()});
+  var bio=document.getElementById('kkBioD');if(bio){var bc=bio.closest('.card');if(bc)bc.remove()}
+  Array.prototype.forEach.call(anyar.children,function(c){
+   if((c.textContent||'').indexOf('KolamKu versi 2')>-1)c.remove()});
+ }
+ lain.querySelectorAll('.card, details').forEach(function(c){
+  var t=(c.textContent||'');
+  var judul=(c.querySelector('h3,summary')||{}).textContent||'';
+  if(c.classList.contains('kk-short'))c.remove();
+  else if(/Bahasa|Tes Data/.test(judul))c.remove();
+  else if(c.tagName==='DETAILS'&&/Kebijakan Privasi/.test(judul))c.remove();
+  else if(/Versi aplikasi/.test(t)&&t.length<80)c.remove();
+ });
+ // Kritik dan Saran: model menu padha liyane, neng nduwure Panduan & AI
+ var saran=document.getElementById('kkSaran');
+ var menu=document.getElementById('k67Menu');
+ if(saran&&menu){
+  var card=saran.closest('.card');
+  card.querySelector('h3').textContent='Kritik dan Saran';
+  saran.placeholder='Tulis kritik atau saran Anda...';
+  card.querySelector('button').textContent='Kirim Kritik dan Saran';
+  card.style.display='none';
+  menu.after(card);
+  var tombol=document.createElement('button');
+  tombol.className='kkRow67';
+  tombol.innerHTML='<span class="ic">💬</span><span><b>Kritik dan Saran</b><br><small>Kirim masukan untuk KolamKu</small></span><span style="margin-left:auto">›</span>';
+  tombol.onclick=function(){
+   card.style.display=card.style.display==='none'?'block':'none';
+   if(card.style.display==='block')card.scrollIntoView({behavior:'smooth'});
+  };
+  var panduanBtn=null;
+  menu.querySelectorAll('button').forEach(function(b){
+   if((b.textContent||'').indexOf('Panduan & AI')>-1)panduanBtn=b});
+  if(panduanBtn)menu.insertBefore(tombol,panduanBtn);else menu.appendChild(tombol);
+ }
+})();
+</script>
+<script>
+/* KolamKu fix 05b: Pengaturan bali, isi podo, model menu anyar */
+(function(){
+ var lain=document.getElementById('page-lainnya');if(!lain)return;
+ var card=null;
+ lain.querySelectorAll('.card').forEach(function(c){
+  var j=(c.querySelector('h3')||{}).textContent||'';
+  if(j.trim()==='Pengaturan')card=c;
+ });
+ var menu=document.getElementById('k67Menu');
+ if(!card||!menu)return;
+ card.style.display='none';
+ menu.after(card);
+ var tombol=document.createElement('button');
+ tombol.className='kkRow67';
+ tombol.innerHTML='<span class="ic">⚙️</span><span><b>Pengaturan</b><br><small>Notifikasi alarm dan notifikasi lama</small></span><span style="margin-left:auto">›</span>';
+ tombol.onclick=function(){
+  card.style.display=card.style.display==='none'?'block':'none';
+  if(card.style.display==='block')card.scrollIntoView({behavior:'smooth'});
+ };
+ var tentang=null;
+ menu.querySelectorAll('button').forEach(function(b){
+  if((b.textContent||'').indexOf('Tentang KolamKu')>-1)tentang=b});
+ if(tentang)menu.insertBefore(tombol,tentang);else menu.appendChild(tombol);
+})();
+</script>
+<script>
+/* KolamKu fix 05d: isi Pengaturan & Kritik neng njero menune dewe */
+(function(){
+ var lain=document.getElementById('page-lainnya');if(!lain)return;
+ function gaweKaca(id,judul,card){
+  if(!card||document.getElementById('page-'+id))return;
+  if(!document.getElementById('nav-'+id)){var nb=document.createElement('button');nb.id='nav-'+id;nb.style.display='none';var navEl=document.querySelector('.nav');if(navEl)navEl.appendChild(nb)}
+  var d=document.createElement('div');d.id='page-'+id;d.className='page';
+  d.innerHTML='<div style="font-size:34px;font-weight:800;color:#075e46;margin:8px 0 12px">'+judul+'</div>';
+  lain.parentNode.insertBefore(d,lain.nextSibling);
+  var h=card.querySelector('h3');if(h)h.style.display='none';
+  card.style.display='block';
+  d.appendChild(card);
+ }
+ var kritikCard=null,pengCard=null;
+ lain.querySelectorAll('.card').forEach(function(c){
+  var j=((c.querySelector('h3')||{}).textContent||'').trim();
+  if(j==='Kritik dan Saran')kritikCard=c;
+  if(j==='Pengaturan')pengCard=c;
+ });
+ gaweKaca('kritik','Kritik dan Saran',kritikCard);
+ gaweKaca('pengaturan','Pengaturan',pengCard);
+ document.querySelectorAll('#k67Menu button').forEach(function(b){
+  var t=b.textContent||'';
+  if(t.indexOf('Kritik dan Saran')>-1)b.onclick=function(){go('kritik')};
+  if(t.indexOf('Pengaturan')>-1)b.onclick=function(){go('pengaturan')};
+ });
+})();
+</script>
+<script>
+/* KolamKu fix 07: label Profil Usaha */
+(function(){
+ var label={kkPNama:['Nama Usaha','Contoh: Kolam Berkah'],kkPPemilik:['Nama Pemilik','Contoh: Hendri'],
+  kkPProv:['Provinsi','Contoh: Jawa Tengah'],kkPKab:['Kabupaten / Kota','Contoh: Karanganyar'],
+  kkPKec:['Kecamatan','Contoh: Mojogedang']};
+ Object.keys(label).forEach(function(id){
+  var inp=document.getElementById(id);if(!inp)return;
+  inp.placeholder=label[id][1];
+  if(inp.previousElementSibling&&inp.previousElementSibling.className==='kkLabelProfil')return;
+  var l=document.createElement('div');l.className='kkLabelProfil';l.textContent=label[id][0];
+  l.style.cssText='font-size:14px;font-weight:700;color:#075e46;margin:12px 0 2px';
+  inp.before(l);
+ });
+ var card=document.getElementById('kkProfilCard');
+ if(card)card.querySelectorAll('button').forEach(function(b){
+  if(b.textContent.trim()==='Simpen Profil')b.textContent='Simpan Profil'});
+})();
+</script>
+<script>
+/* KolamKu fix 07b: Profil ngisor dibuang saka Lainnya, mlebu kaca dewe */
+(function(){
+ var lain=document.getElementById('page-lainnya'),card=document.getElementById('kkProfilCard');
+ if(!lain||!card)return;
+ if(!document.getElementById('nav-profil')){var nb=document.createElement('button');nb.id='nav-profil';nb.style.display='none';var navEl=document.querySelector('.nav');if(navEl)navEl.appendChild(nb)}
+ var d=document.createElement('div');d.id='page-profil';d.className='page';
+ d.innerHTML='<div style="font-size:34px;font-weight:800;color:#075e46;margin:8px 0 12px">Profil Usaha</div>';
+ lain.parentNode.insertBefore(d,lain.nextSibling);
+ var h=card.querySelector('h3');if(h)h.style.display='none';
+ d.appendChild(card);
+ // bar pendaftaran profil, kartune bali menyang kaca Profil, ora menyang Lainnya meneh
+ window.kkProfilOmah=d;window.kkProfilSakdurunge=null;
+ document.querySelectorAll('button').forEach(function(b){
+  if(b.textContent.indexOf('Ubah Profil')>-1)b.onclick=function(){go('profil')}});
+ window.kkBukaProfil=function(){
+  document.getElementById('profilModal').style.display='none';go('profil')};
+})();
+</script>
+<script>
+/* KolamKu fix 08: kertu mlebu ora nempel + WA ilang saka Profil */
+(function(){
+ setInterval(function(){
+  var app=document.getElementById('app'),login=document.getElementById('loginCard');
+  if(app&&login&&app.style.display==='block')login.style.display='none';
+ },300);
+ var wa=document.getElementById('kkPWA');
+ if(wa)wa.style.display='none';
+ var tampil=document.getElementById('kkPWATampil');
+ if(tampil){var l=tampil.closest('label');if(l)l.style.display='none';
+  var sm=l?l.nextElementSibling:null;
+  if(sm&&sm.tagName==='SMALL')sm.style.display='none'}
+})();
+</script>
+<style>#k67LisensiDasbor{display:none!important}</style>
+<style>#kkPulih{display:none!important}</style>
+<script>
+/* KolamKu fix 10: Pulihkan, Hapus Semua Data, Keluar neng Lainnya nduwure lisensi */
+(function(){
+ var menu=document.getElementById('k67Menu');if(!menu)return;
+ function baris(ikon,judul,ket,fn,abang){
+  var b=document.createElement('button');b.className='kkRow67';
+  b.innerHTML='<span class="ic">'+ikon+'</span><span><b'+(abang?' style="color:#d93a3a"':'')+'>'+judul+'</b><br><small>'+ket+'</small></span><span style="margin-left:auto">›</span>';
+  b.onclick=fn;
+  var lis=menu.querySelector('.kkLisensi');
+  if(lis)menu.insertBefore(b,lis);else menu.appendChild(b);
+ }
+ baris('↩️','Pulihkan Data','Data Kolam 1 (4200 ekor), kolam lain tidak diubah',function(){
+  var wisAna=(db.kolam||[]).some(function(x){return x.tebar===4200&&x.bobot===62});
+  if(wisAna)return alert('Data Kolam 1 (4200 ekor) sudah ada, tidak ditambah lagi');
+  if(!confirm('Pulihkan data Kolam 1: 4200 ekor, mati 71, bobot 62 gram? Data ini ditambah sebagai kolam baru, kolam lain tidak diubah.'))return;
+  db.kolam.push({nama:'Kolam 1',iwak:'Lele',sistem:'Bioflok',bentuk:'Bulat',dia:3,tgl:'2026-12-13',tebar:4200,mati:71,bobotAwal:0.2,bobot:62,panjang:99,pakan:5.6,biaya:[],panenKg:0,panenRp:0,riwayat:['29/12/2026 - Sampling 62 gram, 99 cm','29/12/2026 - Mati 13 ekor','29/12/2026 - Pakan 20 Kg'],samp:[['29/12/2026',62,99]]});
+  save();alert('Data Kolam 1 sudah pulih sebagai kolam baru');
+ });
+ baris('🗑️','Hapus Semua Data','Reset kolam, pakan, biaya, dan panen',function(){
+  if(!confirm('Hapus semua data? Data kolam, pakan, biaya, dan panen akan hilang. Profil usaha tetap disimpan.'))return;
+  if(!confirm('Yakin? Data yang sudah dihapus tidak bisa dikembalikan.'))return;
+  db.kolam=[{nama:'Kolam 1',iwak:'Lele',sistem:'Bioflok',bentuk:'Bulat',dia:3,tgl:new Date().toISOString().slice(0,10),tebar:0,mati:0,bobotAwal:0,bobot:0,panjang:0,pakan:0,biaya:[],panenKg:0,panenRp:0,riwayat:[],samp:[]}];
+  db.sel=0;db.stok=0;db.stokRiwayat=[];db.notif=[];db.laporan=[];db.catetan=[];
+  save();alert('Semua data sudah dihapus');go('dasbor');
+ },true);
+ baris('🚪','Keluar / Logout','Keluar dari akun KolamKu',function(){
+  if(!confirm('Keluar dari akun KolamKu?'))return;
+  sessionStorage.removeItem('kk_page');
+  auth.signOut();
+ },true);
+})();
+</script>
+<script>
+/* KolamKu fix 10b: tombol ngisor dibedakne saka menu nduwur */
+(function(){
+ var menu=document.getElementById('k67Menu');if(!menu)return;
+ var gaya={
+  'Pulihkan Data':'background:#0aa06e;color:#fff',
+  'Hapus Semua Data':'background:#f97316;color:#fff',
+  'Keluar / Logout':'background:#d93a3a;color:#fff'
+ };
+ var pertama=null;
+ menu.querySelectorAll('button').forEach(function(b){
+  var t=b.textContent||'';
+  Object.keys(gaya).forEach(function(nama){
+   if(t.indexOf(nama)>-1){
+    if(!pertama)pertama=b;
+    b.style.cssText+=gaya[nama];
+    b.querySelectorAll('b,small').forEach(function(e){e.style.color='inherit'});
+    var ic=b.querySelector('.ic');if(ic)ic.style.background='rgba(255,255,255,.35)';
+    var panah=b.lastElementChild;if(panah&&panah.textContent.trim()==='›')panah.style.display='none';
+   }});
+ });
+ if(pertama&&!document.getElementById('kkJudulData')){
+  var h=document.createElement('div');h.id='kkJudulData';h.textContent='DATA DAN AKUN';
+  h.style.cssText='font-size:13px;font-weight:800;letter-spacing:1px;color:#789;margin:26px 4px 2px';
+  menu.insertBefore(h,pertama);
+ }
+})();
+</script>
+<script>
+/* KolamKu fix 10c: tombol Data dan Akun rodok cilik */
+(function(){
+ var menu=document.getElementById('k67Menu');if(!menu)return;
+ menu.querySelectorAll('button').forEach(function(b){
+  var t=b.textContent||'';
+  if(t.indexOf('Pulihkan Data')>-1||t.indexOf('Hapus Semua Data')>-1||t.indexOf('Keluar / Logout')>-1){
+   b.style.padding='9px 14px';b.style.margin='7px 0';b.style.borderRadius='12px';b.style.gap='9px';
+   var ic=b.querySelector('.ic');if(ic){ic.style.fontSize='17px';ic.style.padding='3px 5px';ic.style.borderRadius='8px'}
+   var judul=b.querySelector('b');if(judul)judul.style.fontSize='15px';
+   var ket=b.querySelector('small');if(ket)ket.style.display='none';
+  }});
+})();
+</script>
+<script>
+/* KolamKu fix 11: Pulihkan Data Terakhir */
+(function(){
+ function anaIsine(d){return d&&d.kolam&&d.kolam.some(function(x){
+  return (x.tebar||0)>0||(x.pakan||0)>0||(x.biaya&&x.biaya.length)})}
+ var onlineTerakhir=0;
+ function gaweCadangan(){
+  try{
+   if(typeof db==='undefined'||!anaIsine(db))return;
+   var isi=JSON.stringify({tgl:new Date().toISOString(),db:db});
+   if(localStorage.getItem('kk_cadangan')!==isi)localStorage.setItem('kk_cadangan',isi);
+   var saiki=Date.now();
+   if(window.user&&window.fs&&saiki-onlineTerakhir>60000){
+    onlineTerakhir=saiki;
+    fs.collection('cadangan').doc(user.uid).set({isi:isi}).catch(function(){});
+   }
+  }catch(e){}
+ }
+ var saveAsli=window.save;
+ window.save=function(){saveAsli();gaweCadangan()};
+ setInterval(gaweCadangan,30000);gaweCadangan();
+ function pulihke(cad){
+  var tgl=new Date(cad.tgl).toLocaleString('id-ID');
+  var jml=(cad.db.kolam||[]).length;
+  if(!confirm('Pulihkan data terakhir?\nCadangan tanggal '+tgl+', '+jml+' kolam.\nData yang sekarang akan diganti data cadangan itu.'))return;
+  db=cad.db;save();render();alert('Data terakhir sudah pulih');go('dasbor');
+ }
+ var menu=document.getElementById('k67Menu');if(!menu)return;
+ menu.querySelectorAll('button').forEach(function(b){
+  if((b.textContent||'').indexOf('Pulihkan Data')>-1){
+   var judul=b.querySelector('b');if(judul)judul.textContent='Pulihkan Data Terakhir';
+   b.onclick=function(){
+    var lokal=null;
+    try{lokal=JSON.parse(localStorage.getItem('kk_cadangan')||'null')}catch(e){}
+    if(lokal&&lokal.db)return pulihke(lokal);
+    if(window.user&&window.fs){
+     fs.collection('cadangan').doc(user.uid).get().then(function(d){
+      if(d.exists&&d.data().isi)pulihke(JSON.parse(d.data().isi));
+      else alert('Belum ada cadangan data. Cadangan dibuat otomatis setiap data tersimpan.');
+     }).catch(function(){alert('Belum ada cadangan data di HP ini.')});
+    }else alert('Belum ada cadangan data. Cadangan dibuat otomatis setiap data tersimpan.');
+   };
+  }});
+})();
+</script>
+<script>
+/* KolamKu fix 12: tombol pintas Beranda */
+window.kkPintas=function(page,id){
+ go(page);
+ if(!id){window.scrollTo(0,0);return}
+ var e=document.getElementById(id);if(!e)return;
+ var card=e.closest('.card')||e;
+ card.scrollIntoView({behavior:'auto',block:'start'});
+ requestAnimationFrame(function(){card.scrollIntoView({behavior:'auto',block:'start'})});
+};
 </script>
 </body>
 </html>
