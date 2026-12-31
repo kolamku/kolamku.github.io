@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>KolamKu v.2 - Catatan Budidaya Ikan</title>
+  <title>KolamKu v.7 - Catatan Budidaya Ikan</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="logo.jpg">
   <link rel="apple-touch-icon" href="logo.jpg">
@@ -22,6 +22,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+body.onboarding-lock .bottom-nav { display: none !important; }
 body {
   margin: 0;
   font-family: system-ui, -apple-system, Arial, sans-serif;
@@ -115,12 +116,113 @@ button {
 .muted { color: var(--muted); }
 .msg { font-size: 14px; color: var(--danger); min-height: 20px; }
 
+
+.sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.sub-tab { width: auto; margin: 0; padding: 7px 11px; font-size: 12px; border-radius: 99px; background: #e6f5ed; color: var(--primary); }
+.sub-tab.active { background: var(--primary); color: #fff; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.status-ok { color: #087f5f; font-weight: 700; }
+.status-warn { color: #c46200; font-weight: 700; }
+.status-bad { color: #d93a3a; font-weight: 700; }
+.mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.mini-box { background: #f4faf7; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+.mini-box span { display: block; font-size: 11px; color: var(--muted); }
+.mini-box strong { font-size: 14px; color: var(--ink); }
+
+
+:root {
+  --bg: #e9f4ee;
+  --card: #ffffff;
+  --ink: #0f2f25;
+  --muted: #4f6e64;
+  --primary: #066d52;
+  --primary-2: #0a9467;
+  --accent: #e8f6ef;
+  --warn-bg: #fff6d6;
+  --danger: #cc3333;
+  --border: #cfe4d8;
+  --shadow: 0 8px 24px rgba(15, 47, 37, 0.06);
+}
+body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
+.card {
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.topbar {
+  background: linear-gradient(90deg, #055d46, #0a875e);
+  box-shadow: 0 4px 16px rgba(5, 93, 70, 0.22);
+}
+.hero-card {
+  background: linear-gradient(135deg, #055d46 0%, #0a9467 65%, #16b07c 100%);
+  box-shadow: 0 12px 26px rgba(6, 109, 82, 0.24);
+  border-radius: 22px;
+  padding: 18px;
+}
+.kpi {
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(15, 47, 37, 0.04);
+  border-top: 3px solid var(--primary-2);
+}
+.doc-box {
+  background: #f6fbf8;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+  max-height: 290px;
+  overflow-y: auto;
+  white-space: pre-line;
+}
+.doc-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.doc-tab { width: auto; margin: 0; padding: 7px 12px; font-size: 12px; border-radius: 99px; background: var(--accent); color: var(--primary); }
+.doc-tab.active { background: var(--primary); color: #fff; }
+.footer-legal {
+  margin-top: 12px;
+  padding: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.footer-legal button {
+  display: inline-block;
+  width: auto;
+  margin: 0 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: none;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+
+.badge-pill { display:inline-block; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; background:#e6f5ed; color:var(--primary); }
+.score-bar { height:10px; background:#e3efe8; border-radius:99px; overflow:hidden; margin:6px 0 10px; }
+.score-fill { height:100%; background:linear-gradient(90deg,#e67700,#0aa06e); transition:width .25s ease; }
+.chip-row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.chip { width:auto; margin:0; padding:6px 11px; font-size:12px; border-radius:99px; background:#eef7f2; color:var(--ink); border:1px solid var(--border); }
+.chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.table-mini { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+.table-mini th, .table-mini td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:left; }
+.table-mini th { color:var(--primary); background:#f4faf7; }
+
+
+.jump-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; position:sticky; top:64px; z-index:10; background:rgba(238,247,242,.95); padding:8px; border-radius:14px; border:1px solid var(--border); backdrop-filter:blur(6px); }
+.jump-btn { width:auto; margin:0; padding:6px 10px; font-size:11px; border-radius:99px; background:#fff; color:var(--primary); border:1px solid var(--border); }
+.jump-btn.active, .jump-btn:hover { background:var(--primary); color:#fff; }
+.tag-ok { background:#e6f5ed; color:#087f5f; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
+.tag-warn { background:#fff3cd; color:#8a5a00; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
+
   </style>
 </head>
 <body>
   <div id="splash" class="splash">
     <img src="logo.jpg" alt="KolamKu" onerror="this.style.display='none'">
-    <b>KolamKu v.2</b>
+    <b>KolamKu v.7</b>
     <small>Menyiapkan data kolam...</small>
   </div>
 
@@ -138,6 +240,11 @@ button {
       <button id="btnRegister" type="button" class="btn-outline">Daftar Akun Baru</button>
       <button id="btnReset" type="button" class="btn-link">Lupa kata sandi?</button>
       <p id="authMsg" class="msg" role="status"></p>
+      <div class="footer-legal" style="padding:6px 0 0">
+        <button type="button" data-auth-doc="panduan">Panduan</button>
+        <button type="button" data-auth-doc="privasi">Privasi</button>
+        <button type="button" data-auth-doc="lisensi">Lisensi</button>
+      </div>
     </section>
   </main>
 
@@ -145,7 +252,7 @@ button {
   <section id="onboardingModal" class="modal" hidden>
     <div class="card modal-card">
       <span class="badge">Panduan Cepat Pemula</span>
-      <h2>Selamat Datang di KolamKu v.2</h2>
+      <h2>Selamat Datang di KolamKu v.7</h2>
       <ol class="steps">
         <li><b>Lengkapi Profil & Wilayah</b> agar data usaha rapi.</li>
         <li><b>Pilih Kolam Awal</b> (buat kolam baru atau muat data contoh).</li>
@@ -371,6 +478,18 @@ button {
 
       <!-- 6. LAINNYA -->
       <section id="page-lainnya" class="page">
+
+        <div class="jump-bar" id="lainnyaJump">
+          <button type="button" class="jump-btn active" data-jump="page-lainnya .card:nth-of-type(2)">Profil</button>
+          <button type="button" class="jump-btn" data-jump="#hppPakanCard">HPP Pakan</button>
+          <button type="button" class="jump-btn" data-jump="#pengepulCard">Pengepul &amp; Setoran</button>
+          <button type="button" class="jump-btn" data-jump="#checklistCard">Checklist</button>
+          <button type="button" class="jump-btn" data-jump="#targetSiklusCard">Target Siklus</button>
+          <button type="button" class="jump-btn" data-jump="#smartScoreCard">Kesehatan</button>
+          <button type="button" class="jump-btn" data-jump="#diagCard">Diagnosa</button>
+          <button type="button" class="jump-btn" data-jump="#legalCenterCard">Dokumen v.1</button>
+        </div>
+
         <div class="card">
           <h2>Profil Usaha</h2>
           <label>Nama Usaha</label><input id="profNama" placeholder="Contoh: Berkah Lele">
@@ -398,19 +517,15 @@ button {
         <div class="card">
           <h3>Cadangan & Data</h3>
           <div class="duo">
-            <button id="btnExportJson" type="button" class="btn-outline">⬇️ Export JSON</button>
+            <button id="btnExportJson" type="button" class="btn-outline">⬇️ Simpan Cadangan (File)</button>
             <button id="btnRestoreBackup" type="button" class="btn-soft">↩️ Pulihkan Cadangan</button>
           </div>
           <button id="btnLogout" type="button" class="btn-danger">Keluar / Logout</button>
         </div>
-        <div class="card">
-          <h3>Grafik Pertumbuhan Bobot</h3>
-          <canvas id="chartCanvas" height="190" style="width:100%;border:1px solid var(--border);border-radius:12px;background:#f8fcfa"></canvas>
-          <small id="chartCaption" class="muted">Menampilkan riwayat bobot sampling kolam aktif.</small>
-        </div>
+
 
         <div class="card">
-          <h3>Pasar / Info Harga &amp; Pengepul</h3>
+          <h3>Pasar / Info Harga &amp; Pengepul <small class="muted">(harga awal contoh, isi harga daerahmu)</small></h3>
           <div class="duo">
             <select id="pasarIkan">
               <option value="Lele">Lele Konsumsi</option>
@@ -426,19 +541,236 @@ button {
             <input id="lapakNama" placeholder="Nama lapak / pembeli">
             <input id="lapakHarga" type="number" placeholder="Harga / kg (Rp)">
           </div>
+          <div class="duo"><input id="lapakWa" type="tel" placeholder="No WA pengepul (08...)"></div>
           <button id="btnAddLapak" type="button" class="btn-soft">Simpan Catatan Harga Pasar</button>
         </div>
 
+
+
         <div class="card">
-          <h3>Tanya AI Budidaya</h3>
+          <div class="row-head">
+            <h3>Analitik Multi-Grafik &amp; Kesehatan Kolam</h3>
+            <div class="sub-tabs" id="chartTabs">
+              <button type="button" class="sub-tab active" data-chart="bobot">Bobot (g)</button>
+              <button type="button" class="sub-tab" data-chart="air">pH Air</button>
+              <button type="button" class="sub-tab" data-chart="kas">Arus Kas</button>
+            </div>
+          </div>
+          <canvas id="chartCanvas" height="205" style="width:100%;border:1px solid var(--border);border-radius:12px;background:#f8fcfa"></canvas>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:#087f5f"></i>Seri Utama</span>
+            <span><i class="legend-dot" style="background:#e67700"></i>Rata-rata / Target</span>
+          </div>
+          <small id="chartCaption" class="muted">Menampilkan riwayat bobot sampling kolam aktif.</small>
+          <div class="mini-grid">
+            <div class="mini-box"><span>Survival Rate</span><strong id="healthSr">0%</strong></div>
+            <div class="mini-box"><span>Skor Air</span><strong id="healthAir">-</strong></div>
+            <div class="mini-box"><span>Margin Panen</span><strong id="healthMargin">Rp0</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Jadwal Rutin, Sortir &amp; Pengingat</h3>
+          <div class="duo">
+            <div><label>Jenis Jadwal</label><select id="jadJenis"><option>Sampling Bobot</option><option>Ganti Air / Sifon</option><option>Pemberian Probiotik</option><option>Sortir Ukuran</option><option>Cek Filter / Aerasi</option></select></div>
+            <div><label>Tanggal</label><input id="jadTgl" type="date"></div>
+          </div>
+          <label>Catatan Jadwal</label><input id="jadCat" placeholder="Contoh: Cek amonia &amp; ukur 30 ekor">
+          <button id="btnAddJadwal" type="button" class="btn-soft">Tambah Jadwal Kolam Aktif</button>
+          <div id="jadwalList" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Kalkulator Pakan, Padat Tebar &amp; Probiotik</h3>
+          <div class="duo">
+            <div><label>Target SR (%)</label><input id="simSr" type="number" min="1" max="100" value="85"></div>
+            <div><label>Target Bobot Panen (g)</label><input id="simBobot" type="number" min="10" value="125"></div>
+          </div>
+          <div class="duo">
+            <div><label>Estimasi FCR</label><input id="simFcr" type="text" inputmode="decimal" value="1,05"></div>
+            <div><label>Harga Pakan / kg (Rp)</label><input id="simHargaPakan" type="number" min="0" value="11000"></div>
+          </div>
+          <div id="simResult" class="hint-box">Hitung estimasi kebutuhan pakan &amp; biaya siklus.</div>
+        </div>
+
+        <div class="card">
+          <h3>Buku Obat, Probiotik &amp; Perawatan</h3>
+          <div class="duo">
+            <div><label>Nama Produk</label><input id="obatNama" placeholder="Contoh: EM4 / Garam Ikan"></div>
+            <div><label>Dosis / Takaran</label><input id="obatDosis" placeholder="Contoh: 500 ml / 2 kg"></div>
+          </div>
+          <label>Tujuan Pemakaian</label><input id="obatTujuan" placeholder="Contoh: Tekan bau &amp; stabilkan bioflok">
+          <button id="btnAddObat" type="button" class="btn-outline">Catat Pemakaian</button>
+          <div id="obatList" style="margin-top:8px"></div>
+        </div>
+
+
+
+        <div class="card">
+          <h3>Tanya AI Budidaya (Analisa + Riwayat)</h3>
           <div class="quick-grid" style="margin-bottom:8px">
             <button type="button" class="btn-outline btn-sm" data-ai="FCR tinggi, apa penyebabnya?">FCR tinggi</button>
             <button type="button" class="btn-outline btn-sm" data-ai="pH turun &amp; ikan megap-megap">pH &amp; DO drop</button>
+            <button type="button" class="btn-outline btn-sm" data-ai="Kapan waktu terbaik panen &amp; cek BEP?">Cek Panen &amp; BEP</button>
+            <button type="button" class="btn-outline btn-sm" data-ai="Checklist perawatan bioflok mingguan">Checklist Bioflok</button>
           </div>
           <input id="aiInput" placeholder="Tanya soal pakan, air, penyakit, atau BEP...">
           <button id="btnAskAi" type="button">Kirim Pertanyaan</button>
           <div id="aiReply" class="hint-box" style="margin-top:10px">Siap membantu analisa berdasarkan data kolam aktif.</div>
+          <div id="aiHistoryList" style="margin-top:6px"></div>
         </div>
+
+        <div class="card">
+          <h3>Laporan Ringkas Siklus (Cetak / Salin)</h3>
+          <pre id="reportPreview" style="white-space:pre-wrap;background:#f4faf7;padding:12px;border-radius:12px;font-size:12px;border:1px solid var(--border);margin:0 0 8px"></pre>
+          <div class="duo">
+            <button id="btnCopyReport" type="button" class="btn-outline">Salin Ringkasan</button>
+            <button id="btnPrintReport" type="button" class="btn-soft">Cetak / Simpan PDF</button>
+          </div>
+        </div>
+
+
+
+        <div class="card" id="hppPakanCard">
+          <div class="row-head">
+            <h3>Kalkulator HPP Pakan Mandiri (Formulasi)</h3>
+            <span class="tag-ok">Hemat Biaya</span>
+          </div>
+          <div class="duo">
+            <div><label>Tepung Ikan / Maggot (kg)</label><input id="hppIkanKg" type="number" min="0" value="30"></div>
+            <div><label>Harga / kg (Rp)</label><input id="hppIkanRp" type="number" min="0" value="14000"></div>
+          </div>
+          <div class="duo">
+            <div><label>Dedak / Bekatul (kg)</label><input id="hppDedakKg" type="number" min="0" value="40"></div>
+            <div><label>Harga / kg (Rp)</label><input id="hppDedakRp" type="number" min="0" value="3500"></div>
+          </div>
+          <div class="duo">
+            <div><label>Bungkil Kedelai / Ampas (kg)</label><input id="hppKedelaiKg" type="number" min="0" value="30"></div>
+            <div><label>Harga / kg (Rp)</label><input id="hppKedelaiRp" type="number" min="0" value="7500"></div>
+          </div>
+          <div class="duo">
+            <div><label>Harga Pelet Pabrik / kg (Rp)</label><input id="hppPabrikRp" type="number" min="0" value="11500"></div>
+            <div><label>Target Pakan Siklus (kg)</label><input id="hppTargetKg" type="number" min="0" value="500"></div>
+          </div>
+          <div id="hppResult" class="hint-box"></div>
+        </div>
+
+        <div class="card" id="pengepulCard">
+          <div class="row-head">
+            <h3>Mode Pengepul &amp; Rekap Setoran Petani</h3>
+            <span class="tag-warn">Kemitraan</span>
+          </div>
+          <div class="duo">
+            <div><label>Nama Petani / Mitra</label><input id="setorPetani" placeholder="Contoh: Pak Slamet"></div>
+            <div><label>Berat Setor (kg)</label><input id="setorKg" type="text" inputmode="decimal" placeholder="120"></div>
+          </div>
+          <div class="duo">
+            <div><label>Harga Deal / kg (Rp)</label><input id="setorHarga" type="number" min="0" value="19000"></div>
+            <div><label>Status Bayar</label><select id="setorStatus"><option>Lunas</option><option>DP / Sebagian</option><option>Tempo</option></select></div>
+          </div>
+          <button id="btnAddSetor" type="button" class="btn-soft">Catat Setoran Mitra</button>
+          <div id="setorSummary" class="hint-box" style="margin-top:8px"></div>
+          <div id="setorList"></div>
+        </div>
+
+        <div class="card" id="checklistCard">
+          <h3>Checklist Harian &amp; Mingguan Kolam</h3>
+          <div id="checklistItems"></div>
+          <button id="btnResetChecklist" type="button" class="btn-outline btn-sm" style="margin-top:8px">Reset Checklist Hari Ini</button>
+        </div>
+
+        <div class="card" id="targetSiklusCard">
+          <h3>Kalkulator Target Panen &amp; Waktu (DOC)</h3>
+          <div class="duo">
+            <div><label>Pertumbuhan / hari (g)</label><input id="growthPerDay" type="text" inputmode="decimal" value="1,8"></div>
+            <div><label>Target Bobot Panen (g)</label><input id="targetHarvestG" type="number" min="10" value="125"></div>
+          </div>
+          <div id="targetSiklusResult" class="hint-box"></div>
+        </div>
+
+        <div class="card" id="backupCenterCard">
+          <h3>Pulihkan Data dari File Cadangan</h3>
+          <label for="inpImportJson">Pilih File Cadangan (.json)</label>
+          <input id="inpImportJson" type="file" accept="application/json">
+          <small class="muted" id="importStatus">Pilih file cadangan yang pernah Anda simpan dari KolamKu v.1, v.5, atau v.6.</small>
+        </div>
+
+        <div class="card" id="smartScoreCard">
+          <div class="row-head">
+            <h3>Skor Kesehatan Kolam &amp; Peringatan Dini</h3>
+            <span id="smartGradeBadge" class="badge-pill">Grade -</span>
+          </div>
+          <div class="score-bar"><div id="smartScoreFill" class="score-fill" style="width:0%"></div></div>
+          <div id="smartAlertsBox" class="hint-box">Menghitung skor kesehatan dari SR, pH, FCR, dan stok pakan...</div>
+        </div>
+
+        <div class="card" id="diagCard">
+          <h3>Diagnosa Gejala Ikan &amp; Pertolongan Cepat</h3>
+          <div class="chip-row" id="diagChips">
+            <button type="button" class="chip active" data-diag="megap">Megap-megap di permukaan</button>
+            <button type="button" class="chip" data-diag="putih">Bintik putih / jamur</button>
+            <button type="button" class="chip" data-diag="kembung">Perut kembung / nafsu turun</button>
+            <button type="button" class="chip" data-diag="luka">Luka / sirip geripis</button>
+          </div>
+          <div id="diagResult" class="hint-box"></div>
+        </div>
+
+        <div class="card" id="compareCard">
+          <h3>Perbandingan Antar Kolam (Multi-Kolam)</h3>
+          <div style="overflow-x:auto">
+            <table class="table-mini" id="kolamCompareTable">
+              <thead>
+                <tr><th>Kolam</th><th>DOC</th><th>SR</th><th>FCR</th><th>Est. Untung</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="gradeSimCard">
+          <h3>Simulasi Grading &amp; Harga Jual (Ukuran Konsumsi)</h3>
+          <div class="duo">
+            <div><label>Grade A (isi 6-8/kg, Rp)</label><input id="hargaGradeA" type="number" value="21000"></div>
+            <div><label>Grade B (isi 9-12/kg, Rp)</label><input id="hargaGradeB" type="number" value="18500"></div>
+          </div>
+          <div class="duo">
+            <div><label>Porsi Grade A (%)</label><input id="porsiGradeA" type="number" min="0" max="100" value="65"></div>
+            <div><label>Potongan Susut / Sortir (%)</label><input id="susutPanen" type="number" min="0" max="30" value="5"></div>
+          </div>
+          <div id="gradeSimResult" class="hint-box"></div>
+        </div>
+
+        <div class="card" id="shareCard">
+          <h3>Bagikan Laporan WhatsApp &amp; Export CSV</h3>
+          <div class="duo">
+            <button id="btnCopyWa" type="button">📲 Salin Format WhatsApp</button>
+            <button id="btnExportCsv" type="button" class="btn-outline">📊 Export CSV Transaksi</button>
+          </div>
+          <small class="muted" id="shareStatus" style="display:block;margin-top:6px">Siap dibagikan ke grup pembudidaya, pengepul, atau investor.</small>
+        </div>
+
+        <div class="card" id="legalCenterCard">
+          <div class="row-head">
+            <h3>Panduan, Tentang, Privasi &amp; Lisensi (v.1)</h3>
+          </div>
+          <div class="doc-tabs" id="docTabs">
+            <button type="button" class="doc-tab active" data-doc="panduan">Panduan</button>
+            <button type="button" class="doc-tab" data-doc="tentang">Tentang</button>
+            <button type="button" class="doc-tab" data-doc="privasi">Kebijakan Privasi</button>
+            <button type="button" class="doc-tab" data-doc="lisensi">Lisensi v.1</button>
+          </div>
+          <div id="docViewer" class="doc-box"></div>
+        </div>
+        <div class="footer-legal">
+          KolamKu v.7 • Kompatibel Arsip v.1
+          <div>
+            <button type="button" data-open-doc="panduan">Panduan</button>
+            <button type="button" data-open-doc="tentang">Tentang</button>
+            <button type="button" data-open-doc="privasi">Privasi</button>
+            <button type="button" data-open-doc="lisensi">Lisensi</button>
+          </div>
+        </div>
+
       </section>
     </main>
 
@@ -451,6 +783,17 @@ button {
       <button type="button" data-go="lainnya"><span>☰</span>Lainnya</button>
     </nav>
   </div>
+
+
+  <section id="legalModal" class="modal" hidden>
+    <div class="card modal-card" style="max-width:540px">
+      <div class="row-head">
+        <h3 id="legalModalTitle" style="margin:0">Dokumen</h3>
+        <button id="btnCloseLegal" type="button" class="btn-outline btn-sm">Tutup</button>
+      </div>
+      <div id="legalModalBody" class="doc-box" style="margin-top:10px;max-height:60vh"></div>
+    </div>
+  </section>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -971,6 +1314,7 @@ const App = {
 document.addEventListener('DOMContentLoaded', () => App.init());
 
 const ExtraFeatures = {
+  chartMode: 'bobot',
   ensureData(db) {
     if (!db) return;
     db.pasar = Array.isArray(db.pasar) && db.pasar.length ? db.pasar : [
@@ -979,44 +1323,143 @@ const ExtraFeatures = {
       { ikan: 'Patin', wilayah: 'Regional', lapak: 'Rumah Makan', harga: 18500 }
     ];
     db.aiChat = Array.isArray(db.aiChat) ? db.aiChat : [];
+    db.jadwal = Array.isArray(db.jadwal) ? db.jadwal : [];
+    db.obatRiwayat = Array.isArray(db.obatRiwayat) ? db.obatRiwayat : [];
   },
-  drawChart(kolam) {
+  drawChart(kolam, db) {
     const canvas = document.getElementById('chartCanvas');
+    const caption = document.getElementById('chartCaption');
     if (!canvas || !kolam) return;
     const ctx = canvas.getContext('2d');
     const w = canvas.width = canvas.clientWidth || 320;
-    const h = canvas.height = 190;
+    const h = canvas.height = 205;
     ctx.clearRect(0, 0, w, h);
 
-    const samp = (kolam.samp || []).map(s => Number(s[1] || 0));
-    const series = samp.length ? samp : [Number(kolam.bobotAwal || 0), Number(kolam.bobot || 0)];
-    const maxVal = Math.max(1, ...series);
+    let series = [];
+    let unit = 'g';
+    let targetLine = null;
+    if (this.chartMode === 'air') {
+      const air = (kolam.banyuRiwayat || []).slice(0, 8).reverse();
+      series = air.map(a => Number(a.ph || 0));
+      unit = '';
+      targetLine = 7.5;
+      if (caption) caption.textContent = 'Grafik pH air (garis oranye = acuan 7,5; aman 6,5-8,5).';
+    } else if (this.chartMode === 'kas') {
+      const biaya = (kolam.biaya || []).slice(-8);
+      let running = 0;
+      series = biaya.map(b => {
+        const v = Number(b[1] || 0);
+        running += (v < 0 ? Math.abs(v) : -v);
+        return running;
+      });
+      unit = 'k';
+      series = series.map(v => Math.round(v / 1000));
+      targetLine = 0;
+      if (caption) caption.textContent = 'Grafik saldo kas kumulatif kolam aktif (satuan ribuan Rp).';
+    } else {
+      const samp = (kolam.samp || []).map(s => Number(s[1] || 0));
+      series = samp.length ? samp : [Number(kolam.bobotAwal || 0), Number(kolam.bobot || 0)];
+      unit = 'g';
+      targetLine = Number(document.getElementById('simBobot')?.value || 125);
+      if (caption) caption.textContent = 'Grafik pertumbuhan bobot sampling (garis oranye = target panen).';
+    }
+    if (!series.length) series = [0];
+
+    const vals = targetLine !== null ? series.concat([targetLine]) : series;
+    const maxVal = Math.max(1, ...vals);
+    const minVal = Math.min(0, ...vals);
+    const span = Math.max(1, maxVal - minVal);
 
     ctx.strokeStyle = '#cfe5d8';
     ctx.lineWidth = 1;
-    for (let i = 1; i <= 3; i++) {
-      const y = (h / 4) * i;
-      ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(w - 12, y); ctx.stroke();
+    for (let i = 0; i <= 3; i++) {
+      const y = 18 + (i * (h - 42)) / 3;
+      ctx.beginPath(); ctx.moveTo(34, y); ctx.lineTo(w - 12, y); ctx.stroke();
+    }
+
+    if (targetLine !== null) {
+      const ty = h - 24 - ((targetLine - minVal) / span) * (h - 48);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#e67700';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(34, ty); ctx.lineTo(w - 12, ty); ctx.stroke();
+      ctx.restore();
     }
 
     ctx.strokeStyle = '#087f5f';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     series.forEach((val, idx) => {
-      const x = series.length === 1 ? w / 2 : 28 + (idx * (w - 44)) / (series.length - 1);
-      const y = h - 24 - ((val / maxVal) * (h - 48));
+      const x = series.length === 1 ? w / 2 : 34 + (idx * (w - 48)) / (series.length - 1);
+      const y = h - 24 - ((val - minVal) / span) * (h - 48);
       if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke();
 
     ctx.fillStyle = '#12352a';
-    ctx.font = '12px system-ui, sans-serif';
+    ctx.font = '11px system-ui, sans-serif';
     series.forEach((val, idx) => {
-      const x = series.length === 1 ? w / 2 : 28 + (idx * (w - 44)) / (series.length - 1);
-      const y = h - 24 - ((val / maxVal) * (h - 48));
-      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillText(`${val}g`, Math.max(4, x - 12), Math.max(14, y - 8));
+      const x = series.length === 1 ? w / 2 : 34 + (idx * (w - 48)) / (series.length - 1);
+      const y = h - 24 - ((val - minVal) / span) * (h - 48);
+      ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(`${val}${unit}`, Math.max(4, x - 14), Math.max(13, y - 7));
     });
+  },
+  renderHealth(kolam) {
+    const m = Calc.kolamMetrics(kolam);
+    const srEl = document.getElementById('healthSr');
+    const airEl = document.getElementById('healthAir');
+    const marEl = document.getElementById('healthMargin');
+    if (srEl) {
+      srEl.textContent = `${m.sr.toFixed(1)}%`;
+      srEl.className = m.sr >= 85 ? 'status-ok' : m.sr >= 70 ? 'status-warn' : 'status-bad';
+    }
+    const lastAir = kolam.banyuRiwayat?.[0];
+    if (airEl) {
+      if (!lastAir) { airEl.textContent = 'Belum dicek'; airEl.className = ''; }
+      else {
+        const ph = Number(lastAir.ph || 0);
+        const ok = ph >= 6.5 && ph <= 8.5 && Number(lastAir.amonia || 0) <= 0.5;
+        airEl.textContent = ok ? `Aman (${ph})` : `Waspada (${ph})`;
+        airEl.className = ok ? 'status-ok' : 'status-warn';
+      }
+    }
+    if (marEl) {
+      const net = m.masuk - m.modal;
+      marEl.textContent = Calc.rp(net);
+      marEl.className = net >= 0 ? 'status-ok' : 'status-bad';
+    }
+  },
+  renderSim(kolam) {
+    const box = document.getElementById('simResult');
+    if (!box) return;
+    const tebar = Number(kolam.tebar || 0);
+    const sr = Math.max(1, Math.min(100, Number(document.getElementById('simSr')?.value || 85)));
+    const bobot = Math.max(1, Number(document.getElementById('simBobot')?.value || 125));
+    const fcr = Math.max(0.1, Calc.parseNum(document.getElementById('simFcr')?.value || 1.05));
+    const harga = Math.max(0, Number(document.getElementById('simHargaPakan')?.value || 0));
+    const estPop = Math.round((tebar * sr) / 100);
+    const estKg = (estPop * bobot) / 1000;
+    const estFeed = estKg * fcr;
+    const estBiaya = estFeed * harga;
+    box.innerHTML = `Estimasi panen <b>${estKg.toFixed(1)} kg</b> (${estPop.toLocaleString('id-ID')} ekor) • Butuh pakan <b>${estFeed.toFixed(1)} kg</b> • Biaya pakan ~<b>${Calc.rp(estBiaya)}</b>.`;
+  },
+  renderJadwal(db) {
+    const box = document.getElementById('jadwalList');
+    if (!box) return;
+    const list = db.jadwal || [];
+    box.innerHTML = list.length
+      ? list.slice(0, 6).map((j, i) => `<div class="row-item"><span><b>${j.jenis}</b> • ${j.kolam}<br><small class="muted">${j.cat || '-'}</small></span><span><b>${j.tgl}</b> <button type="button" class="btn-outline btn-sm" data-del-jad="${i}">Hapus</button></span></div>`).join('')
+      : '<small class="muted">Belum ada jadwal rutin.</small>';
+  },
+  renderObat(db) {
+    const box = document.getElementById('obatList');
+    if (!box) return;
+    const list = db.obatRiwayat || [];
+    box.innerHTML = list.length
+      ? list.slice(0, 6).map(o => `<div class="row-item"><span><b>${o.nama}</b> (${o.dosis})<br><small class="muted">${o.tujuan || '-'}</small></span><small>${o.tgl}</small></div>`).join('')
+      : '<small class="muted">Belum ada catatan obat/probiotik.</small>';
   },
   renderPasar(db) {
     const box = document.getElementById('pasarList');
@@ -1028,8 +1471,21 @@ const ExtraFeatures = {
       (!q || String(p.wilayah || '').toLowerCase().includes(q) || String(p.lapak || '').toLowerCase().includes(q))
     );
     box.innerHTML = (list.length ? list : db.pasar).slice(0, 6).map(p =>
-      `<div class="row-item"><span><b>${p.ikan}</b> • ${p.lapak} <small class="muted">(${p.wilayah})</small></span><b>${Calc.rp(p.harga)}/kg</b></div>`
+      `<div class="row-item"><span><b>${p.ikan}</b> • ${p.lapak}${p.wa?` <a href="https://wa.me/${p.wa.startsWith('0')?'62'+p.wa.slice(1):p.wa}" target="_blank" rel="noopener">Chat WA</a>`:''} <small class="muted">(${p.wilayah})</small></span><b>${Calc.rp(p.harga)}/kg</b></div>`
     ).join('');
+  },
+  renderReport(kolam, db) {
+    const pre = document.getElementById('reportPreview');
+    if (!pre) return;
+    const m = Calc.kolamMetrics(kolam);
+    const bep = m.bio > 0 ? Calc.rp(m.modal / m.bio) : '-';
+    pre.textContent = [
+      `Usaha: ${db.profil?.nama || 'KolamKu'} (${db.profil?.kabupaten || '-'})`,
+      `Kolam: ${kolam.nama} | ${kolam.iwak} | DOC ${m.doc} hari`,
+      `Populasi: ${m.pop.toLocaleString('id-ID')} ekor (SR ${m.sr.toFixed(1)}%)`,
+      `Biomassa: ${m.bio.toFixed(1)} kg | Pakan: ${Number(kolam.pakan || 0).toFixed(1)} kg | FCR: ${m.fcr ? m.fcr.toFixed(2) : '-'}`,
+      `Modal: ${Calc.rp(m.modal)} | Pemasukan: ${Calc.rp(m.masuk)} | BEP: ${bep}/kg`
+    ].join('\n');
   },
   answerAi(q, kolam, db) {
     const m = Calc.kolamMetrics(kolam);
@@ -1044,9 +1500,12 @@ const ExtraFeatures = {
         ? Calc.airAdvice(Number(lastAir.ph || 0), Number(lastAir.amonia || 0), Number(lastAir.dox || 0))
         : 'Belum ada data air terbaru; ukur pH (ideal 6,5-8,5), puasakan pakan 24 jam bila ikan megap-megap, lalu tambah aerasi.');
     }
-    if (t.includes('bep') || t.includes('untung') || t.includes('modal')) {
+    if (t.includes('bep') || t.includes('untung') || t.includes('modal') || t.includes('panen')) {
       const bep = m.bio > 0 ? Calc.rp(m.modal / m.bio) : 'belum tersedia';
       tips.push(`Modal tercatat ${Calc.rp(m.modal)}, estimasi BEP ${bep}/kg. Bandingkan dengan harga jual di tab Pasar.`);
+    }
+    if (t.includes('bioflok') || t.includes('checklist')) {
+      tips.push('Cek aerasi 24 jam, sifon endapan pekat tiap 7-14 hari, ukur pH/flok, dan tambah molase bila C/N turun.');
     }
     if (!tips.length) {
       tips.push(`Ringkasan ${kolam.nama}: DOC ${m.doc} hari, populasi ${m.pop} ekor, biomassa ${m.bio.toFixed(1)} kg, stok pakan ${Number(db.stok || 0).toFixed(1)} kg.`);
@@ -1062,14 +1521,76 @@ const ExtraFeatures = {
     if (!state?.db) return;
     ExtraFeatures.ensureData(state.db);
     const k = state.db.kolam[state.db.sel] || state.db.kolam[0];
-    ExtraFeatures.drawChart(k);
+    ExtraFeatures.drawChart(k, state.db);
+    ExtraFeatures.renderHealth(k);
+    ExtraFeatures.renderSim(k);
+    ExtraFeatures.renderJadwal(state.db);
+    ExtraFeatures.renderObat(state.db);
     ExtraFeatures.renderPasar(state.db);
+    ExtraFeatures.renderReport(k, state.db);
+
     const aiBox = document.getElementById('aiReply');
+    const histBox = document.getElementById('aiHistoryList');
     if (aiBox && state.db.aiChat.length) {
       const last = state.db.aiChat[0];
       aiBox.innerHTML = `<b>Tanya:</b> ${last.q}<br><b>Saran:</b> ${last.a}`;
     }
+    if (histBox) {
+      histBox.innerHTML = (state.db.aiChat || []).slice(1, 4)
+        .map(c => `<div class="row-item"><span><small class="muted">${c.tgl || ''}</small> ${c.q}</span></div>`).join('');
+    }
   };
+
+  document.querySelectorAll('#chartTabs .sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#chartTabs .sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ExtraFeatures.chartMode = btn.dataset.chart || 'bobot';
+      if (App.state.db) ExtraFeatures.drawChart(App.k(), App.state.db);
+    });
+  });
+
+  ['simSr', 'simBobot', 'simFcr', 'simHargaPakan'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', () => {
+      if (App.state.db) {
+        ExtraFeatures.renderSim(App.k());
+        if (ExtraFeatures.chartMode === 'bobot') ExtraFeatures.drawChart(App.k(), App.state.db);
+      }
+    });
+  });
+
+  document.getElementById('btnAddJadwal')?.addEventListener('click', () => {
+    if (!App.state.db) return;
+    ExtraFeatures.ensureData(App.state.db);
+    const jenis = document.getElementById('jadJenis').value;
+    const tgl = document.getElementById('jadTgl').value || new Date().toISOString().slice(0, 10);
+    const cat = document.getElementById('jadCat').value.trim();
+    App.state.db.jadwal.unshift({ jenis, kolam: App.k().nama, tgl, cat });
+    document.getElementById('jadCat').value = '';
+    App.save();
+  });
+
+  document.getElementById('jadwalList')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-del-jad]');
+    if (!btn || !App.state.db) return;
+    App.state.db.jadwal.splice(Number(btn.dataset.delJad), 1);
+    App.save();
+  });
+
+  document.getElementById('btnAddObat')?.addEventListener('click', () => {
+    if (!App.state.db) return;
+    ExtraFeatures.ensureData(App.state.db);
+    const nama = document.getElementById('obatNama').value.trim();
+    const dosis = document.getElementById('obatDosis').value.trim();
+    const tujuan = document.getElementById('obatTujuan').value.trim();
+    if (!nama || !dosis) return alert('Isi nama produk dan takaran.');
+    App.state.db.obatRiwayat.unshift({ nama, dosis, tujuan, tgl: new Date().toLocaleDateString('id-ID') });
+    App.log(`Obat/Probiotik: ${nama} (${dosis})`);
+    document.getElementById('obatNama').value = '';
+    document.getElementById('obatDosis').value = '';
+    document.getElementById('obatTujuan').value = '';
+    App.save();
+  });
 
   document.getElementById('pasarIkan')?.addEventListener('change', () => ExtraFeatures.renderPasar(App.state.db));
   document.getElementById('pasarWilayah')?.addEventListener('input', () => ExtraFeatures.renderPasar(App.state.db));
@@ -1081,7 +1602,7 @@ const ExtraFeatures = {
     if (!lapak || !harga) return alert('Isi nama lapak dan harga/kg.');
     if (!App.state.db) return;
     ExtraFeatures.ensureData(App.state.db);
-    App.state.db.pasar.unshift({ ikan, wilayah, lapak, harga });
+    App.state.db.pasar.unshift({ ikan, wilayah, lapak, harga , wa:(document.getElementById('lapakWa')?.value||'').replace(/[^0-9]/g,'') });
     document.getElementById('lapakNama').value = '';
     document.getElementById('lapakHarga').value = '';
     App.save();
@@ -1103,15 +1624,407 @@ const ExtraFeatures = {
     inp.value = '';
     App.save();
   });
+
+  document.getElementById('btnCopyReport')?.addEventListener('click', async () => {
+    const txt = document.getElementById('reportPreview')?.textContent || '';
+    try { await navigator.clipboard.writeText(txt); alert('Ringkasan siklus disalin.'); }
+    catch { alert('Salin manual dari kotak laporan.'); }
+  });
+  document.getElementById('btnPrintReport')?.addEventListener('click', () => window.print());
 })();
 
+
+const GrowthFeatures = {
+  diagKey: 'megap',
+  diagData: {
+    megap: {
+      title: 'Megap-megap di Permukaan (Indikasi DO Rendah / Amonia)',
+      steps: '1. Puasakan pakan 12-24 jam.\n2. Nyalakan aerasi cadangan / tambah kincir atau sirkulasi air.\n3. Sifon endapan & ganti air 20-30% bertahap.\n4. Cek pH & amonia sebelum memberi pakan lagi.'
+    },
+    putih: {
+      title: 'Bintik Putih / Jamur (Saprolegnia / Ich)',
+      steps: '1. Isolasi/kurangi kepadatan jika memungkinkan.\n2. Rendam garam ikan (1-3 g/L untuk perawatan ringan, sesuaikan jenis ikan).\n3. Stabilkan suhu & hindari stres pergantian air mendadak.'
+    },
+    kembung: {
+      title: 'Perut Kembung / Nafsu Makan Turun',
+      steps: '1. Hentikan pakan berlebih & cek kualitas pelet (jamur/kadaluarsa).\n2. Campur probiotik/enzim pencernaan sesuai dosis anjuran.\n3. Pantau 2x24 jam; jika kematian naik, cek infeksi bakteri.'
+    },
+    luka: {
+      title: 'Luka / Sirip Geripis (Kanibalisme / Bakteri)',
+      steps: '1. Segera lakukan sortir ukuran agar ikan kecil tidak tertekan.\n2. Perbaiki kebersihan dinding kolam/terpal.\n3. Pertimbangkan suplemen vitamin C & konsultasi penyuluh perikanan.'
+    }
+  },
+  renderSmartScore(db, k) {
+    const m = Calc.kolamMetrics(k);
+    let score = 50;
+    const alerts = [];
+    if (m.sr >= 85) score += 20;
+    else if (m.sr >= 70) { score += 10; alerts.push('SR perlu dijaga (target >= 85%).'); }
+    else if (k.tebar > 0) { score -= 10; alerts.push('SR rendah: cek kematian & sortir ukuran.'); }
+
+    const lastAir = k.banyuRiwayat?.[0];
+    if (lastAir) {
+      const ph = Number(lastAir.ph || 0);
+      if (ph >= 6.5 && ph <= 8.5) score += 15;
+      else { score -= 10; alerts.push(`pH ${ph} di luar rentang aman (6,5-8,5).`); }
+    } else {
+      alerts.push('Belum ada cek kualitas air terbaru.');
+    }
+
+    if (m.fcr > 0 && m.fcr <= 1.2) score += 15;
+    else if (m.fcr > 1.5) { score -= 10; alerts.push(`FCR ${m.fcr.toFixed(2)} tinggi: cek overfeeding.`); }
+
+    if (Number(db.stok || 0) <= 10 && m.bio > 20) alerts.push('Stok pakan menipis (<= 10 kg).');
+
+    score = Math.max(0, Math.min(100, score));
+    const grade = score >= 85 ? 'A (Prima)' : score >= 70 ? 'B (Baik)' : score >= 50 ? 'C (Waspada)' : 'D (Kritis)';
+    const badge = document.getElementById('smartGradeBadge');
+    const fill = document.getElementById('smartScoreFill');
+    const box = document.getElementById('smartAlertsBox');
+    if (badge) badge.textContent = `Grade ${grade} • ${score}/100`;
+    if (fill) fill.style.width = `${score}%`;
+    if (box) {
+      box.innerHTML = alerts.length
+        ? `<b>Perhatian:</b><br>• ${alerts.join('<br>• ')}`
+        : '<b>Kondisi Optimal:</b> Parameter SR, pH, FCR, dan stok pakan dalam kondisi sehat.';
+    }
+  },
+  renderDiag() {
+    const d = this.diagData[this.diagKey] || this.diagData.megap;
+    const el = document.getElementById('diagResult');
+    if (el) el.innerHTML = `<b>${d.title}</b><br><span style="white-space:pre-line">${d.steps}</span>`;
+    document.querySelectorAll('#diagChips .chip').forEach(b => b.classList.toggle('active', b.dataset.diag === this.diagKey));
+  },
+  renderCompare(db) {
+    const tbody = document.querySelector('#kolamCompareTable tbody');
+    if (!tbody) return;
+    tbody.innerHTML = (db.kolam || []).map((k, idx) => {
+      const m = Calc.kolamMetrics(k);
+      const net = m.masuk - m.modal;
+      const mark = idx === db.sel ? ' ★' : '';
+      return `<tr><td><b>${k.nama}${mark}</b></td><td>${m.doc}h</td><td>${m.sr.toFixed(0)}%</td><td>${m.fcr ? m.fcr.toFixed(2) : '-'}</td><td>${Calc.rp(net)}</td></tr>`;
+    }).join('');
+  },
+  renderGradeSim(k) {
+    const box = document.getElementById('gradeSimResult');
+    if (!box) return;
+    const m = Calc.kolamMetrics(k);
+    const ha = Number(document.getElementById('hargaGradeA')?.value || 21000);
+    const hb = Number(document.getElementById('hargaGradeB')?.value || 18500);
+    const pa = Math.max(0, Math.min(100, Number(document.getElementById('porsiGradeA')?.value || 65)));
+    const susut = Math.max(0, Math.min(30, Number(document.getElementById('susutPanen')?.value || 5)));
+    const bersihKg = m.bio * (1 - susut / 100);
+    const kgA = bersihKg * (pa / 100);
+    const kgB = bersihKg - kgA;
+    const omzet = kgA * ha + kgB * hb;
+    const laba = omzet - m.modal;
+    box.innerHTML = `Estimasi bersih <b>${bersihKg.toFixed(1)} kg</b> (A: ${kgA.toFixed(1)} kg, B: ${kgB.toFixed(1)} kg) → Omzet <b>${Calc.rp(omzet)}</b> • Est. Laba/Rugi <b>${Calc.rp(laba)}</b>.`;
+  },
+  buildWaText(db, k) {
+    const m = Calc.kolamMetrics(k);
+    const bep = m.bio > 0 ? Calc.rp(m.modal / m.bio) : '-';
+    return [
+      `*LAPORAN KOLAMKU v.5*`,
+      `Usaha: ${db.profil?.nama || 'KolamKu'}`,
+      `Kolam: ${k.nama} (${k.iwak || 'Lele'}) | DOC ${m.doc} hari`,
+      `Populasi: ${m.pop.toLocaleString('id-ID')} ekor (SR ${m.sr.toFixed(1)}%)`,
+      `Biomassa: ${m.bio.toFixed(1)} kg | Pakan: ${Number(k.pakan || 0).toFixed(1)} kg | FCR: ${m.fcr ? m.fcr.toFixed(2) : '-'}`,
+      `Modal: ${Calc.rp(m.modal)} | Pemasukan: ${Calc.rp(m.masuk)} | BEP: ${bep}/kg`
+    ].join('
+');
+  },
+  exportCsv(db) {
+    const rows = [['Kolam', 'Keterangan', 'Nominal_Rp']];
+    (db.kolam || []).forEach(k => {
+      (k.biaya || []).forEach(b => rows.push([k.nama, String(b[0] || '').replace(/,/g, ';'), Number(b[1] || 0)]));
+    });
+    const csv = rows.map(r => r.join(',')).join('
+');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kolamku-transaksi-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  },
+  init() {
+    this.renderDiag();
+    document.querySelectorAll('#diagChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.diagKey = btn.dataset.diag || 'megap';
+        this.renderDiag();
+      });
+    });
+    ['hargaGradeA', 'hargaGradeB', 'porsiGradeA', 'susutPanen'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => {
+        if (App.state?.db) this.renderGradeSim(App.k());
+      });
+    });
+    document.getElementById('btnCopyWa')?.addEventListener('click', async () => {
+      if (!App.state?.db) return;
+      const txt = this.buildWaText(App.state.db, App.k());
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById('shareStatus').textContent = 'Format WhatsApp tersalin ke clipboard!';
+      } catch {
+        document.getElementById('shareStatus').textContent = 'Gagal menyalin otomatis, gunakan Salin Ringkasan.';
+      }
+    });
+    document.getElementById('btnExportCsv')?.addEventListener('click', () => {
+      if (!App.state?.db) return;
+      this.exportCsv(App.state.db);
+      document.getElementById('shareStatus').textContent = 'File CSV transaksi berhasil diunduh.';
+    });
+  }
+};
+
+(function hookGrowth() {
+  const prevRender = UI.render.bind(UI);
+  UI.render = function(state) {
+    prevRender(state);
+    if (!state?.db) return;
+    const k = state.db.kolam[state.db.sel] || state.db.kolam[0];
+    GrowthFeatures.renderSmartScore(state.db, k);
+    GrowthFeatures.renderDiag();
+    GrowthFeatures.renderCompare(state.db);
+    GrowthFeatures.renderGradeSim(k);
+  };
+  document.addEventListener('DOMContentLoaded', () => GrowthFeatures.init());
+})();
+
+
+const ProFeatures = {
+  checklistDefs: [
+    'Cek aerasi / blower & listrik berjalan normal',
+    'Angkat ikan mati / amati respon makan pagi',
+    'Catat pakan terpakai & sisa stok karung',
+    'Cek pH / suhu / warna air & buih kolam',
+    'Sifon endapan & tambah probiotik (jadwal mingguan)'
+  ],
+  ensure(db) {
+    if (!db) return;
+    db.setoran = Array.isArray(db.setoran) ? db.setoran : [];
+    const today = new Date().toISOString().slice(0, 10);
+    if (!db.checklist || db.checklist.date !== today) {
+      db.checklist = { date: today, done: [] };
+    }
+  },
+  renderHpp() {
+    const box = document.getElementById('hppResult');
+    if (!box) return;
+    const ikanKg = Calc.parseNum(document.getElementById('hppIkanKg')?.value || 0);
+    const ikanRp = Calc.parseNum(document.getElementById('hppIkanRp')?.value || 0);
+    const dedakKg = Calc.parseNum(document.getElementById('hppDedakKg')?.value || 0);
+    const dedakRp = Calc.parseNum(document.getElementById('hppDedakRp')?.value || 0);
+    const kedelaiKg = Calc.parseNum(document.getElementById('hppKedelaiKg')?.value || 0);
+    const kedelaiRp = Calc.parseNum(document.getElementById('hppKedelaiRp')?.value || 0);
+    const pabrikRp = Calc.parseNum(document.getElementById('hppPabrikRp')?.value || 0);
+    const targetKg = Calc.parseNum(document.getElementById('hppTargetKg')?.value || 0);
+
+    const totalKg = ikanKg + dedakKg + kedelaiKg;
+    const totalRp = ikanKg * ikanRp + dedakKg * dedakRp + kedelaiKg * kedelaiRp;
+    const hppKg = totalKg > 0 ? totalRp / totalKg : 0;
+    const hematKg = pabrikRp - hppKg;
+    const hematSiklus = hematKg * targetKg;
+    box.innerHTML = totalKg > 0
+      ? `HPP racikan: <b>${Calc.rp(hppKg)}/kg</b> (total ${totalKg} kg) • Selisih vs pabrik: <b>${hematKg >= 0 ? '+' : ''}${Calc.rp(hematKg)}/kg</b> • Est. hemat siklus (${targetKg} kg): <b>${Calc.rp(hematSiklus)}</b>.`
+      : 'Isi komposisi bahan untuk menghitung HPP pakan mandiri.';
+  },
+  renderSetoran(db) {
+    const sum = document.getElementById('setorSummary');
+    const list = document.getElementById('setorList');
+    if (!sum || !list) return;
+    const rows = db.setoran || [];
+    const totKg = rows.reduce((a, r) => a + Number(r.kg || 0), 0);
+    const totRp = rows.reduce((a, r) => a + Number(r.total || 0), 0);
+    sum.innerHTML = `Total setoran: <b>${totKg.toFixed(1)} kg</b> • Nilai transaksi: <b>${Calc.rp(totRp)}</b> (${rows.length} mitra).`;
+    list.innerHTML = rows.length
+      ? rows.slice(0, 8).map((r, i) => `<div class="row-item"><span><b>${r.petani}</b> • ${r.kg} kg <span class="${r.status === 'Lunas' ? 'tag-ok' : 'tag-warn'}">${r.status}</span></span><span><b>${Calc.rp(r.total)}</b> <button type="button" class="btn-outline btn-sm" data-del-setor="${i}">x</button></span></div>`).join('')
+      : '<small class="muted">Belum ada catatan setoran mitra.</small>';
+  },
+  renderChecklist(db) {
+    const box = document.getElementById('checklistItems');
+    if (!box) return;
+    const done = new Set(db.checklist?.done || []);
+    box.innerHTML = this.checklistDefs.map((label, idx) => {
+      const checked = done.has(idx) ? 'checked' : '';
+      return `<label style="display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);cursor:pointer;margin:6px 0"><input type="checkbox" data-chk="${idx}" ${checked} style="width:auto"><span>${label}</span></label>`;
+    }).join('');
+  },
+  renderTargetSiklus(k) {
+    const box = document.getElementById('targetSiklusResult');
+    if (!box) return;
+    const m = Calc.kolamMetrics(k);
+    const gPerDay = Math.max(0.1, Calc.parseNum(document.getElementById('growthPerDay')?.value || 1.8));
+    const targetG = Math.max(10, Number(document.getElementById('targetHarvestG')?.value || 125));
+    const curG = Number(k.bobot || k.bobotAwal || 0);
+    const sisaHari = curG >= targetG ? 0 : Math.ceil((targetG - curG) / gPerDay);
+    const estDoc = m.doc + sisaHari;
+    box.innerHTML = `Bobot saat ini <b>${curG} g</b> → Target <b>${targetG} g</b> ≈ <b>${sisaHari} hari lagi</b> (est. panen DOC <b>${estDoc} hari</b>).`;
+  },
+  init() {
+    ['hppIkanKg', 'hppIkanRp', 'hppDedakKg', 'hppDedakRp', 'hppKedelaiKg', 'hppKedelaiRp', 'hppPabrikRp', 'hppTargetKg'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => this.renderHpp());
+    });
+    ['growthPerDay', 'targetHarvestG'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => {
+        if (App.state?.db) this.renderTargetSiklus(App.k());
+      });
+    });
+    document.getElementById('btnAddSetor')?.addEventListener('click', () => {
+      if (!App.state?.db) return;
+      this.ensure(App.state.db);
+      const petani = document.getElementById('setorPetani').value.trim();
+      const kg = Calc.parseNum(document.getElementById('setorKg').value);
+      const harga = Number(document.getElementById('setorHarga').value || 0);
+      const status = document.getElementById('setorStatus').value;
+      if (!petani || !kg || !harga) return alert('Isi nama petani, berat kg, dan harga/kg.');
+      App.state.db.setoran.unshift({ petani, kg, harga, total: kg * harga, status, tgl: new Date().toLocaleDateString('id-ID') });
+      document.getElementById('setorPetani').value = '';
+      document.getElementById('setorKg').value = '';
+      App.save();
+    });
+    document.getElementById('setorList')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-setor]');
+      if (!btn || !App.state?.db) return;
+      App.state.db.setoran.splice(Number(btn.dataset.delSetor), 1);
+      App.save();
+    });
+    document.getElementById('checklistItems')?.addEventListener('change', e => {
+      const inp = e.target.closest('[data-chk]');
+      if (!inp || !App.state?.db) return;
+      this.ensure(App.state.db);
+      const idx = Number(inp.dataset.chk);
+      const set = new Set(App.state.db.checklist.done);
+      if (inp.checked) set.add(idx); else set.delete(idx);
+      App.state.db.checklist.done = Array.from(set);
+      App.save();
+    });
+    document.getElementById('btnResetChecklist')?.addEventListener('click', () => {
+      if (!App.state?.db) return;
+      App.state.db.checklist = { date: new Date().toISOString().slice(0, 10), done: [] };
+      App.save();
+    });
+    document.getElementById('inpImportJson')?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file || !App.state?.db) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const normalized = Store.normalize(parsed.db || parsed);
+        if (!confirm('Ganti data yang sekarang dengan isi file cadangan ini?')) return;
+        App.state.db = normalized;
+        App.save();
+        document.getElementById('importStatus').textContent = `Berhasil dipulihkan dari: ${file.name}`;
+      } catch {
+        document.getElementById('importStatus').textContent = 'File cadangan tidak bisa dibaca atau rusak.';
+      }
+    });
+    document.querySelectorAll('#lainnyaJump .jump-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lainnyaJump .jump-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.querySelector(btn.dataset.jump);
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+};
+
+(function hookPro() {
+  const prevRender = UI.render.bind(UI);
+  UI.render = function(state) {
+    prevRender(state);
+    if (!state?.db) return;
+    ProFeatures.ensure(state.db);
+    const k = state.db.kolam[state.db.sel] || state.db.kolam[0];
+    ProFeatures.renderHpp();
+    ProFeatures.renderSetoran(state.db);
+    ProFeatures.renderChecklist(state.db);
+    ProFeatures.renderTargetSiklus(k);
+  };
+  document.addEventListener('DOMContentLoaded', () => ProFeatures.init());
+})();
+
+const LegalDocs = {
+  docs: {
+    panduan: {
+      title: 'Panduan Penggunaan KolamKu v.7',
+      body: `1. Profil & Kolam: Isi nama usaha di tab Lainnya, lalu buat kolam atau muat Data Contoh.
+2. Catat Harian: Input pakan di tab Pakan (otomatis mengurangi stok), kematian & sampling di tab Kolam.
+3. Kualitas Air: Masukkan pH, suhu, amonia, dan DO untuk saran otomatis (pH ideal 6,5 - 8,5).
+4. Panen & Keuangan: Catat hasil panen agar masuk ke rekap modal, BEP, dan untung/rugi.
+5. Cadangan: Gunakan Export JSON secara berkala sebelum membersihkan cache browser.`
+    },
+    tentang: {
+      title: 'Tentang KolamKu v.7',
+      body: `KolamKu adalah aplikasi catatan budidaya ikan (Lele, Nila, Patin, Gurame, Bawal, Mas) yang dirancang agar ringan di HP, mendukung mode offline-first, dan menyatukan fitur inti v.1 (Grafik, Pasar, Analisa AI, Jadwal, Obat, & Laporan).
+Arsitektur: Single-file PWA untuk GitHub Pages + Firebase Auth & Firestore (users/{uid}).`
+    },
+    privasi: {
+      title: 'Kebijakan Privasi',
+      body: `• Data Usaha & Kolam: Disimpan secara lokal di perangkat (localStorage) dan, jika masuk akun, disinkronkan ke Firestore khusus UID Anda.
+• Isolasi Akses: Aturan keamanan Firestore membatasi baca/tulis hanya untuk pemilik akun terautentikasi.
+• Lokasi (Opsional): Deteksi GPS hanya dipakai saat Anda menekan tombol Deteksi Lokasi untuk mengisi provinsi/kabupaten/kecamatan.
+• Tanpa Pelacakan Iklan: Aplikasi tidak menjual data budidaya Anda ke pihak ketiga.`
+    },
+    lisensi: {
+      title: 'Lisensi v.1 (Pemberitahuan & Ketentuan)',
+      body: `KolamKu v.1 / v.2 — Lisensi Penggunaan Pembudidaya & Pengembang Mandiri.
+• Anda diizinkan menggunakan, memodifikasi, dan menyesuaikan aplikasi ini untuk keperluan budidaya maupun pengembangan pribadi/komunitas.
+• Cantumkan atribusi nama proyek "KolamKu" pada turunan publik.
+• Perangkat lunak disediakan "sebagaimana adanya" tanpa jaminan atas fluktuasi harga pasar, cuaca, atau hasil panen.`
+    }
+  },
+  activeKey: 'panduan',
+  render(key) {
+    this.activeKey = this.docs[key] ? key : 'panduan';
+    const d = this.docs[this.activeKey];
+    const viewer = document.getElementById('docViewer');
+    if (viewer) viewer.textContent = d.body;
+    document.querySelectorAll('#docTabs .doc-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.doc === this.activeKey);
+    });
+  },
+  openModal(key) {
+    const d = this.docs[key] || this.docs.panduan;
+    const modal = document.getElementById('legalModal');
+    const title = document.getElementById('legalModalTitle');
+    const body = document.getElementById('legalModalBody');
+    if (title) title.textContent = d.title;
+    if (body) body.textContent = d.body;
+    if (modal) modal.hidden = false;
+  },
+  init() {
+    this.render('panduan');
+    document.querySelectorAll('#docTabs .doc-tab').forEach(btn => {
+      btn.addEventListener('click', () => this.render(btn.dataset.doc));
+    });
+    document.querySelectorAll('[data-open-doc], [data-auth-doc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.openDoc || btn.dataset.authDoc;
+        if (btn.dataset.openDoc && App?.state?.db) {
+          App.go('lainnya');
+          this.render(key);
+          document.getElementById('legalCenterCard')?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          this.openModal(key);
+        }
+      });
+    });
+    document.getElementById('btnCloseLegal')?.addEventListener('click', () => {
+      const modal = document.getElementById('legalModal');
+      if (modal) modal.hidden = true;
+    });
+  }
+};
+document.addEventListener('DOMContentLoaded', () => LegalDocs.init());
 
   </script>
   <script>
     window.addEventListener('error', function (e) {
       var s = document.getElementById('splash');
       if (s && !s.hidden) {
-        s.innerHTML = '<img src="logo.jpg" alt="KolamKu" style="width:96px;border-radius:16px"><b>KolamKu v.2</b><small style="color:#b00020;padding:0 16px;text-align:center">Peringatan: ' + (e.message || 'cek koneksi/SDK') + '</small>';
+        s.innerHTML = '<img src="logo.jpg" alt="KolamKu" style="width:96px;border-radius:16px"><b>KolamKu v.7</b><small style="color:#b00020;padding:0 16px;text-align:center">Peringatan: ' + (e.message || 'cek koneksi/SDK') + '</small>';
       }
     });
     setTimeout(function () {
@@ -1126,10 +2039,10 @@ const ExtraFeatures = {
   </script>
 
 <script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
-  if (window.caches) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
-}
+(function(){
+ setInterval(function(){var m=document.getElementById('onboardingModal');document.body.classList.toggle('onboarding-lock',!!(m&&!m.hidden));},400);
+ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister();});});if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x);});});}
+})();
 </script>
 </body>
 </html>
