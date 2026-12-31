@@ -8,7 +8,113 @@
   <link rel="icon" href="logo.jpg">
   <link rel="apple-touch-icon" href="logo.jpg">
   <meta name="theme-color" content="#087f5f">
-  <link rel="stylesheet" href="css/app.css">
+  <style>
+:root {
+  --bg: #eef7f2;
+  --card: #ffffff;
+  --ink: #12352a;
+  --muted: #557369;
+  --primary: #087f5f;
+  --primary-2: #0aa06e;
+  --warn-bg: #fff8db;
+  --danger: #d93a3a;
+  --border: #d9ebe1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  padding-bottom: 88px;
+}
+.splash {
+  position: fixed; inset: 0; z-index: 99;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(180deg, #e7f6ee, #f7fcf9);
+}
+.splash img { width: 112px; height: 112px; border-radius: 24px; object-fit: cover; }
+.auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.auth-card { width: 100%; max-width: 420px; text-align: center; }
+.auth-logo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
+.container { max-width: 760px; margin: 0 auto; padding: 14px; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 16px; margin-bottom: 12px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 12px 16px; background: var(--primary); color: #fff;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #fff; }
+.brand small { display: block; opacity: .9; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.top-actions select { width: auto; margin: 0; padding: 8px 10px; font-size: 14px; }
+.icon-btn { position: relative; width: 42px; height: 42px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.18); }
+.badge-dot {
+  position: absolute; top: -2px; right: -2px; background: var(--danger); color: #fff;
+  font-size: 11px; border-radius: 99px; padding: 2px 5px;
+}
+.row-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.row-head h2 { margin: 0; }
+.sep { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; color: var(--primary); }
+input, select {
+  width: 100%; padding: 12px; border: 1.5px solid var(--border);
+  border-radius: 12px; font-size: 15px; background: #fff;
+}
+button {
+  width: 100%; padding: 13px; margin-top: 10px; border: 0; border-radius: 12px;
+  background: var(--primary-2); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+}
+.btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-soft { background: #e6f5ed; color: var(--primary); }
+.btn-warn { background: #e67700; }
+.btn-danger { background: var(--danger); }
+.btn-link { background: none; color: var(--primary); }
+.btn-sm { width: auto; margin: 0; padding: 8px 12px; font-size: 13px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.kpi { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+.kpi span { font-size: 12px; color: var(--muted); display: block; }
+.kpi strong { font-size: 20px; color: var(--primary); }
+.quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.quick-grid button { margin: 0; }
+.hero-card {
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px;
+}
+.hero-card h2 { margin: 4px 0 0; }
+.pill { background: rgba(255,255,255,.2); padding: 6px 12px; border-radius: 99px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.hint-box { background: var(--warn-bg); border-radius: 12px; padding: 12px; margin: 10px 0; font-size: 14px; line-height: 1.5; }
+.row-item { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eef4f0; }
+.kolam-item { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 8px; cursor: pointer; }
+.kolam-item.active { border-color: var(--primary); background: #f2fbf6; }
+.page { display: none; }
+.page.active { display: block; }
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; background: #fff; border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav button {
+  flex: 1; margin: 0; padding: 8px 4px; border-radius: 0;
+  background: none; color: var(--muted); font-size: 11px;
+}
+.bottom-nav button.active { color: var(--primary); font-weight: 800; }
+.bottom-nav span { display: block; font-size: 19px; }
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.45); }
+.modal-card { width: 100%; max-width: 440px; }
+.banner.warn { background: #fff3cd; color: #7a5800; padding: 10px 14px; text-align: center; font-weight: 700; }
+.badge { display: inline-block; background: #e6f5ed; color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+.steps { padding-left: 20px; line-height: 1.6; }
+.muted { color: var(--muted); }
+.msg { font-size: 14px; color: var(--danger); min-height: 20px; }
+
+  </style>
 </head>
 <body>
   <div id="splash" class="splash">
@@ -312,16 +418,539 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/calc.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/app.js"></script>
   <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW gagal:', err));
-      });
+const Calc = {
+  parseNum(val) {
+    if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+    const s = String(val ?? '').trim().replace(/\s+/g, '').replace(/^rp/i, '');
+    if (!s) return 0;
+    const norm = s.includes(',')
+      ? s.replace(/\./g, '').replace(',', '.')
+      : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s;
+    const n = Number(norm);
+    return Number.isFinite(n) ? n : 0;
+  },
+  rp(n) {
+    return 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+  },
+  doc(tgl) {
+    if (!tgl) return 0;
+    return Math.max(0, Math.floor((Date.now() - new Date(tgl).getTime()) / 864e5));
+  },
+  kolamMetrics(k) {
+    const tebar = Number(k.tebar || 0);
+    const mati = Number(k.mati || 0);
+    const pop = Math.max(0, tebar - mati);
+    const bobot = Number(k.bobot || 0);
+    const bobotAwal = Number(k.bobotAwal || 0);
+    const pakan = Number(k.pakan || 0);
+    const panenKg = Number(k.panenKg || 0);
+    const bio = (pop * bobot) / 1000;
+    const tambah = bio + panenKg - (tebar * bobotAwal) / 1000;
+    const fcr = tambah > 0 ? pakan / tambah : 0;
+    const sr = tebar > 0 ? (pop / tebar) * 100 : 0;
+    const modal = (k.biaya || []).reduce((acc, b) => acc + (Number(b[1]) > 0 ? Number(b[1]) : 0), 0);
+    const masuk = (k.biaya || []).reduce((acc, b) => acc + (Number(b[1]) < 0 ? Math.abs(Number(b[1])) : 0), 0) + Number(k.panenRp || 0);
+    return { pop, bio, doc: this.doc(k.tgl), fcr, sr, modal, masuk };
+  },
+  airAdvice(ph, amo, doVal) {
+    if (!ph) return 'Isi pH untuk melihat saran otomatis (aman: 6,5 - 8,5).';
+    let msg = ph < 6.5
+      ? `pH ${ph} terlalu rendah: kurangi pakan, beri dolomit bertahap.`
+      : ph > 8.5
+        ? `pH ${ph} terlalu tinggi: kurangi pakan, ganti air sebagian.`
+        : `pH ${ph} dalam rentang aman.`;
+    if (amo > 0.5) msg += ' Amonia tinggi: tambah aerasi & kurangi pakan.';
+    if (doVal > 0 && doVal < 3) msg += ' DO rendah: tingkatkan aerasi segera.';
+    return msg;
+  },
+  bioflokVolume(diaMeter, tinggiCm) {
+    const r = diaMeter / 2;
+    const t = tinggiCm / 100;
+    const liters = Math.PI * r * r * t * 1000;
+    return {
+      liters,
+      m3: liters / 1000,
+      probioticMl: Math.round(liters / 100),
+      molaseG: Math.round(liters / 10),
+      saltKg: (liters / 1000).toFixed(1),
+      dolomitG: Math.round(liters / 20)
+    };
+  }
+};
+
+const Store = {
+  KEY: 'iwak2',
+  BACKUP_KEY: 'kk_cadangan',
+  defaultDb() {
+    return {
+      stok: 0,
+      stokRiwayat: [],
+      sel: 0,
+      alarm: ['07:00', '17:00'],
+      jadwal: [],
+      catetan: [],
+      notif: [],
+      profil: { nama: '', pemilik: '', alamat: '', provinsi: '', kabupaten: '', kecamatan: '' },
+      kolam: [{
+        nama: 'Kolam 1',
+        iwak: 'Lele',
+        sistem: 'Bioflok',
+        tgl: new Date().toISOString().slice(0, 10),
+        tebar: 0, mati: 0, bobotAwal: 0, bobot: 0, panjang: 0,
+        pakan: 0, dosis: 3, freq: 3,
+        biaya: [], panenKg: 0, panenRp: 0,
+        panenRiwayat: [], matiRiwayat: [], banyuRiwayat: [], samp: [], riwayat: []
+      }]
+    };
+  },
+  normalize(raw) {
+    const base = this.defaultDb();
+    const d = Object.assign(base, raw || {});
+    d.profil = Object.assign(base.profil, d.profil || {});
+    d.kolam = Array.isArray(d.kolam) && d.kolam.length ? d.kolam : base.kolam;
+    d.sel = Math.min(Math.max(0, Number(d.sel || 0)), d.kolam.length - 1);
+    return d;
+  },
+  loadLocal(uid) {
+    try {
+      if (uid && localStorage.getItem('kk_uid') !== uid) return null;
+      const raw = JSON.parse(localStorage.getItem(this.KEY) || 'null');
+      return raw ? this.normalize(raw) : null;
+    } catch { return null; }
+  },
+  saveLocal(db, uid) {
+    if (uid) localStorage.setItem('kk_uid', uid);
+    localStorage.setItem(this.KEY, JSON.stringify(db));
+    const hasData = db.kolam.some(k => (k.tebar || 0) > 0 || (k.pakan || 0) > 0 || (k.biaya || []).length > 0);
+    if (hasData) {
+      localStorage.setItem(this.BACKUP_KEY, JSON.stringify({ tgl: new Date().toISOString(), db }));
     }
+  },
+  restoreBackup() {
+    const raw = JSON.parse(localStorage.getItem(this.BACKUP_KEY) || 'null');
+    return raw?.db ? this.normalize(raw.db) : null;
+  }
+};
+
+const UI = {
+  $(id) { return document.getElementById(id); },
+  render(state) {
+    const { db, activePage } = state;
+    if (!db) return;
+    const k = db.kolam[db.sel] || db.kolam[0];
+    const h = Calc.kolamMetrics(k);
+
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${activePage}`));
+    document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === activePage));
+
+    this.$('brandName').textContent = db.profil?.nama || 'KolamKu';
+    const picker = this.$('kolamPicker');
+    picker.innerHTML = db.kolam.map((x, i) => `<option value="${i}">${x.nama}</option>`).join('');
+    picker.value = String(db.sel);
+
+    const jam = new Date().getHours();
+    const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
+    this.$('heroGreeting').textContent = `${salam}, ${db.profil?.pemilik || 'Pembudidaya'}!`;
+    this.$('activeKolamMeta').textContent = `${k.nama} • ${k.iwak || 'Lele'} (${k.sistem || 'Bioflok'})`;
+    this.$('heroDoc').textContent = `DOC ${h.doc} hari`;
+
+    const totModal = db.kolam.reduce((a, x) => a + Calc.kolamMetrics(x).modal, 0);
+    const totMasuk = db.kolam.reduce((a, x) => a + Calc.kolamMetrics(x).masuk, 0);
+    const dosis = Number(k.dosis || 3);
+    const freq = Number(k.freq || 3);
+    const saranHari = (h.bio * dosis) / 100;
+
+    this.$('kpiBio').textContent = `${h.bio.toFixed(1).replace('.', ',')} kg`;
+    this.$('kpiStok').textContent = `${Number(db.stok || 0).toFixed(1).replace('.', ',')} kg`;
+    this.$('kpiSaran').textContent = `${saranHari.toFixed(2).replace('.', ',')} kg`;
+    this.$('kpiFcr').textContent = h.fcr ? h.fcr.toFixed(2).replace('.', ',') : '-';
+    this.$('kpiModal').textContent = Calc.rp(totModal);
+    this.$('kpiProfit').textContent = Calc.rp(totMasuk - totModal);
+
+    const jadwal = db.jadwal || [];
+    this.$('dashboardSchedule').innerHTML = jadwal.length
+      ? jadwal.slice(0, 4).map(j => `<div class="row-item"><span>${j.jenis} - ${j.kolam}</span><b>${j.tgl}</b></div>`).join('')
+      : '<small class="muted">Belum ada jadwal. Semua catatan harian Anda rapi di sini.</small>';
+
+    this.$('kolamList').innerHTML = db.kolam.map((x, i) => {
+      const m = Calc.kolamMetrics(x);
+      return `<div class="kolam-item ${i === db.sel ? 'active' : ''}" data-select-kolam="${i}">
+        <b>🐟 ${x.nama}</b><br>
+        <small>${x.iwak || 'Lele'} • DOC ${m.doc} • ${m.pop.toLocaleString('id-ID')} ekor • ${m.bio.toFixed(1)} kg</small>
+      </div>`;
+    }).join('');
+
+    this.$('airHistory').innerHTML = (k.banyuRiwayat || []).slice(0, 5)
+      .map(a => `<div class="row-item"><span>${a.tgl} • pH ${a.ph}</span><small>${a.warna || 'Normal'}</small></div>`).join('') || '<small class="muted">Belum ada catatan air.</small>';
+
+    this.$('kolamHistory').innerHTML = (k.riwayat || []).slice(0, 8)
+      .map(r => `<div class="row-item"><span>${r}</span></div>`).join('') || '<small class="muted">Belum ada riwayat.</small>';
+
+    this.$('selDosis').value = String(dosis);
+    this.$('selFreq').value = String(freq);
+    this.$('feedFormulaBox').textContent = `Biomassa ${h.bio.toFixed(1)} kg × ${dosis}% = ${saranHari.toFixed(2)} kg/hari (~${(saranHari / freq).toFixed(2)} kg tiap kali makan).`;
+
+    this.$('stokHistory').innerHTML = (db.stokRiwayat || []).slice(0, 5)
+      .map(s => `<div class="row-item"><span>${s.tgl} • ${s.ukuran} (${s.kg} kg)</span><b>${Calc.rp(s.rp)}</b></div>`).join('') || '<small class="muted">Belum ada riwayat stok.</small>';
+
+    this.$('alarm1').value = db.alarm?.[0] || '07:00';
+    this.$('alarm2').value = db.alarm?.[1] || '17:00';
+
+    const target = Number(this.$('inpTargetBobot').value || 120);
+    const estHarga = Number(this.$('inpEstHarga').value || 0);
+    const estKg = (h.pop * target) / 1000;
+    this.$('harvestEstimateBox').innerHTML = `Target ${target} g: estimasi <b>${estKg.toFixed(1)} kg</b>${estHarga ? ` (nilai ~<b>${Calc.rp(estKg * estHarga)}</b>)` : ''}.`;
+
+    this.$('panenHistory').innerHTML = (k.panenRiwayat || []).slice(0, 6)
+      .map(p => `<div class="row-item"><span>${p.tgl} • ${p.jenis} (${p.kg} kg)</span><b>${Calc.rp(p.rp)}</b></div>`).join('') || '<small class="muted">Belum ada panen tercatat.</small>';
+
+    const bep = h.bio > 0 ? h.modal / h.bio : 0;
+    this.$('bepBox').innerHTML = h.bio > 0
+      ? `Modal kolam aktif <b>${Calc.rp(h.modal)}</b> ÷ biomassa <b>${h.bio.toFixed(1)} kg</b> = BEP <b>${Calc.rp(bep)}/kg</b>.`
+      : 'Isi data sampling/biomassa untuk menghitung BEP.';
+
+    this.$('biayaList').innerHTML = (k.biaya || []).slice(0, 10)
+      .map(b => `<div class="row-item"><span>${b[0]}</span><b>${Calc.rp(b[1])}</b></div>`).join('') || '<small class="muted">Belum ada transaksi.</small>';
+
+    this.$('profNama').value = db.profil?.nama || '';
+    this.$('profPemilik').value = db.profil?.pemilik || '';
+    this.$('profProv').value = db.profil?.provinsi || '';
+    this.$('profKab').value = db.profil?.kabupaten || '';
+    this.$('profKec').value = db.profil?.kecamatan || '';
+
+    const bf = Calc.bioflokVolume(Calc.parseNum(this.$('bioDia').value), Calc.parseNum(this.$('bioTinggi').value));
+    this.$('bioCalcResult').innerHTML = `Volume <b>${Math.round(bf.liters).toLocaleString('id-ID')} L</b> (${bf.m3.toFixed(2)} m³) • Probiotik <b>${bf.probioticMl} ml</b> • Molase <b>${bf.molaseG} g</b> • Garam <b>${bf.saltKg} kg</b> • Dolomit <b>${bf.dolomitG} g</b>.`;
+  }
+};
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBresEp6DySdOdQEr-Hb9lrSPHBb27q4xU",
+  authDomain: "leleku-a577b.firebaseapp.com",
+  projectId: "leleku-a577b",
+  storageBucket: "leleku-a577b.firebasestorage.app",
+  messagingSenderId: "963390931946",
+  appId: "1:963390931946:web:653fb472d9561a224a6893"
+};
+
+let auth = null, fs = null;
+try {
+  if (window.firebase) {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    fs = firebase.firestore();
+  }
+} catch (e) { console.warn('Firebase fallback offline:', e); }
+
+const App = {
+  state: { user: null, db: null, activePage: sessionStorage.getItem('kk_page') || 'beranda' },
+  syncTimer: null,
+  k() { return this.state.db.kolam[this.state.db.sel] || this.state.db.kolam[0]; },
+  log(msg) {
+    this.k().riwayat = this.k().riwayat || [];
+    this.k().riwayat.unshift(`${new Date().toLocaleDateString('id-ID')} - ${msg}`);
+  },
+  go(page, focusId) {
+    this.state.activePage = page;
+    sessionStorage.setItem('kk_page', page);
+    UI.render(this.state);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (focusId) setTimeout(() => document.getElementById(focusId)?.focus(), 100);
+  },
+  save() {
+    Store.saveLocal(this.state.db, this.state.user?.uid);
+    UI.render(this.state);
+    const status = UI.$('syncStatus');
+    if (status) status.textContent = navigator.onLine ? 'Menyimpan...' : 'Offline (lokal)';
+    clearTimeout(this.syncTimer);
+    if (this.state.user && fs && navigator.onLine) {
+      this.syncTimer = setTimeout(async () => {
+        try {
+          await fs.collection('users').doc(this.state.user.uid).set({
+            db: JSON.stringify(this.state.db),
+            updated: new Date().toISOString()
+          });
+          if (status) status.textContent = '☁️ Tersimpan online';
+        } catch {
+          if (status) status.textContent = 'Tersimpan lokal';
+        }
+      }, 600);
+    }
+  },
+  bindEvents() {
+    document.querySelectorAll('[data-go]').forEach(btn => {
+      btn.addEventListener('click', () => this.go(btn.dataset.go, btn.dataset.focus));
+    });
+    UI.$('kolamPicker').addEventListener('change', e => {
+      this.state.db.sel = Number(e.target.value) || 0;
+      this.save();
+    });
+    UI.$('kolamList').addEventListener('click', e => {
+      const card = e.target.closest('[data-select-kolam]');
+      if (!card) return;
+      this.state.db.sel = Number(card.dataset.selectKolam) || 0;
+      this.save();
+    });
+    UI.$('btnToggleAddKolam').addEventListener('click', () => {
+      const f = UI.$('formAddKolam');
+      f.hidden = !f.hidden;
+    });
+    UI.$('formAddKolam').addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = UI.$('newKolamNama').value.trim();
+      const tebar = Number(UI.$('newKolamTebar').value || 0);
+      if (!nama || !tebar) return alert('Isi nama kolam dan jumlah tebar.');
+      const bobot = Calc.parseNum(UI.$('newKolamBobot').value);
+      const harga = Number(UI.$('newKolamHargaBibit').value || 0);
+      const biaya = harga > 0 ? [['Bibit', tebar * harga]] : [];
+      this.state.db.kolam.push({
+        nama,
+        iwak: UI.$('newKolamIkan').value,
+        sistem: UI.$('newKolamSistem').value,
+        tgl: UI.$('newKolamTgl').value || new Date().toISOString().slice(0, 10),
+        tebar, mati: 0, bobotAwal: bobot, bobot, panjang: 0,
+        pakan: 0, dosis: 3, freq: 3, biaya,
+        panenKg: 0, panenRp: 0, panenRiwayat: [], matiRiwayat: [], banyuRiwayat: [], samp: [], riwayat: []
+      });
+      this.state.db.sel = this.state.db.kolam.length - 1;
+      this.log(`Tebar ${tebar} ekor`);
+      e.target.reset();
+      e.target.hidden = true;
+      this.save();
+    });
+    UI.$('btnSaveMati').addEventListener('click', () => {
+      const ekor = Number(UI.$('inpMati').value || 0);
+      if (!ekor) return alert('Isi jumlah ikan mati.');
+      const sebab = UI.$('inpSebabMati').value;
+      this.k().mati = Number(this.k().mati || 0) + ekor;
+      this.k().matiRiwayat = this.k().matiRiwayat || [];
+      this.k().matiRiwayat.unshift({ tgl: new Date().toLocaleDateString('id-ID'), ekor, sebab });
+      this.log(`Mati ${ekor} ekor (${sebab})`);
+      UI.$('inpMati').value = '';
+      this.save();
+    });
+    UI.$('btnSaveSamp').addEventListener('click', () => {
+      const b = Calc.parseNum(UI.$('inpSampBobot').value);
+      if (!b) return alert('Isi bobot sampling (gram).');
+      const p = Calc.parseNum(UI.$('inpSampPanjang').value);
+      this.k().bobot = b;
+      if (p) this.k().panjang = p;
+      this.k().samp = this.k().samp || [];
+      this.k().samp.push([new Date().toLocaleDateString('id-ID'), b, p]);
+      this.log(`Sampling ${b} g${p ? `, ${p} cm` : ''}`);
+      UI.$('inpSampBobot').value = '';
+      UI.$('inpSampPanjang').value = '';
+      this.save();
+    });
+    const updateAirAdvice = () => {
+      UI.$('airAdvice').textContent = Calc.airAdvice(
+        Calc.parseNum(UI.$('inpAirPh').value),
+        Calc.parseNum(UI.$('inpAirAmo').value),
+        Calc.parseNum(UI.$('inpAirDo').value)
+      );
+    };
+    ['inpAirPh', 'inpAirAmo', 'inpAirDo'].forEach(id => UI.$(id).addEventListener('input', updateAirAdvice));
+    UI.$('btnSaveAir').addEventListener('click', () => {
+      const ph = Calc.parseNum(UI.$('inpAirPh').value);
+      if (!ph || ph < 0 || ph > 14) return alert('Isi pH yang valid (0 - 14).');
+      this.k().banyuRiwayat = this.k().banyuRiwayat || [];
+      this.k().banyuRiwayat.unshift({
+        tgl: new Date().toLocaleDateString('id-ID'),
+        ph,
+        suhu: Calc.parseNum(UI.$('inpAirSuhu').value),
+        amonia: Calc.parseNum(UI.$('inpAirAmo').value),
+        dox: Calc.parseNum(UI.$('inpAirDo').value),
+        warna: UI.$('inpAirWarna').value
+      });
+      this.log(`Kualitas air pH ${ph}`);
+      this.save();
+    });
+    UI.$('selDosis').addEventListener('change', e => { this.k().dosis = Number(e.target.value); this.save(); });
+    UI.$('selFreq').addEventListener('change', e => { this.k().freq = Number(e.target.value); this.save(); });
+    UI.$('btnGiveFeed').addEventListener('click', () => {
+      const kg = Calc.parseNum(UI.$('inpFeedKg').value);
+      if (!kg) return alert('Isi berat pakan (kg).');
+      this.k().pakan = Number(this.k().pakan || 0) + kg;
+      this.state.db.stok = Math.max(0, Number(this.state.db.stok || 0) - kg);
+      this.log(`Pakan ${kg} kg`);
+      UI.$('inpFeedKg').value = '';
+      this.save();
+    });
+    UI.$('btnAddStock').addEventListener('click', () => {
+      const kg = Calc.parseNum(UI.$('stokKg').value);
+      const rp = Number(UI.$('stokRp').value || 0);
+      if (!kg) return alert('Isi berat stok (kg).');
+      const ukuran = UI.$('stokUkuran').value;
+      this.state.db.stok = Number(this.state.db.stok || 0) + kg;
+      this.state.db.stokRiwayat = this.state.db.stokRiwayat || [];
+      this.state.db.stokRiwayat.unshift({ tgl: new Date().toLocaleDateString('id-ID'), ukuran, protein: UI.$('stokProtein').value, kg, rp });
+      if (rp > 0) this.k().biaya.push([`Pakan ${ukuran} (${kg} kg)`, rp]);
+      this.log(`Restok pakan ${kg} kg`);
+      UI.$('stokKg').value = '';
+      UI.$('stokRp').value = '';
+      this.save();
+    });
+    UI.$('btnSaveAlarm').addEventListener('click', () => {
+      this.state.db.alarm = [UI.$('alarm1').value, UI.$('alarm2').value].filter(Boolean);
+      this.save();
+      alert('Alarm pakan tersimpan.');
+    });
+    ['inpTargetBobot', 'inpEstHarga', 'bioDia', 'bioTinggi'].forEach(id => UI.$(id).addEventListener('input', () => UI.render(this.state)));
+    UI.$('btnSavePanen').addEventListener('click', () => {
+      const kg = Calc.parseNum(UI.$('panenKg').value);
+      const harga = Number(UI.$('panenHarga').value || 0);
+      if (!kg || !harga) return alert('Isi berat dan harga per kg.');
+      const rp = kg * harga;
+      const jenis = UI.$('panenJenis').value;
+      this.k().panenKg = Number(this.k().panenKg || 0) + kg;
+      this.k().panenRp = Number(this.k().panenRp || 0) + rp;
+      this.k().panenRiwayat = this.k().panenRiwayat || [];
+      this.k().panenRiwayat.unshift({ tgl: new Date().toLocaleDateString('id-ID'), jenis, kg, harga, rp, pembeli: UI.$('panenPembeli').value });
+      this.log(`${jenis} ${kg} kg (${Calc.rp(rp)})`);
+      UI.$('panenKg').value = '';
+      UI.$('panenHarga').value = '';
+      UI.$('panenPembeli').value = '';
+      this.save();
+    });
+    UI.$('btnSaveBiaya').addEventListener('click', () => {
+      const nominal = Number(UI.$('biayaRp').value || 0);
+      if (!nominal) return alert('Isi jumlah transaksi (Rp).');
+      const val = UI.$('biayaTipe').value === 'masuk' ? -Math.abs(nominal) : Math.abs(nominal);
+      const label = `${UI.$('biayaKat').value}${UI.$('biayaCat').value ? ' - ' + UI.$('biayaCat').value.trim() : ''}`;
+      this.k().biaya.push([label, val]);
+      this.log(`${label} ${Calc.rp(nominal)}`);
+      UI.$('biayaRp').value = '';
+      UI.$('biayaCat').value = '';
+      this.save();
+    });
+    UI.$('btnSaveProfil').addEventListener('click', () => {
+      this.state.db.profil = {
+        nama: UI.$('profNama').value.trim(),
+        pemilik: UI.$('profPemilik').value.trim(),
+        provinsi: UI.$('profProv').value.trim(),
+        kabupaten: UI.$('profKab').value.trim(),
+        kecamatan: UI.$('profKec').value.trim()
+      };
+      this.save();
+      alert('Profil usaha tersimpan.');
+    });
+    UI.$('btnGps').addEventListener('click', () => {
+      if (!navigator.geolocation) return alert('Perangkat tidak mendukung GPS.');
+      navigator.geolocation.getCurrentPosition(async pos => {
+        try {
+          const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=id`);
+          const d = await r.json();
+          UI.$('profProv').value = d.principalSubdivision || '';
+          UI.$('profKab').value = d.city || d.locality || '';
+          UI.$('profKec').value = d.locality || '';
+        } catch { alert('Gagal mengambil lokasi.'); }
+      }, () => alert('Izin lokasi ditolak.'));
+    });
+    UI.$('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(this.state.db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kolamku-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+    UI.$('btnRestoreBackup').addEventListener('click', () => {
+      const restored = Store.restoreBackup();
+      if (!restored) return alert('Belum ada cadangan lokal.');
+      if (!confirm('Pulihkan data cadangan terakhir?')) return;
+      this.state.db = restored;
+      this.save();
+    });
+    UI.$('btnDemoData').addEventListener('click', () => {
+      this.state.db.kolam.push({
+        nama: 'CONTOH Kolam Lele', iwak: 'Lele', sistem: 'Bioflok',
+        tgl: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10),
+        tebar: 2000, mati: 50, bobotAwal: 5, bobot: 60, panjang: 18, pakan: 90, dosis: 3, freq: 3,
+        biaya: [['Bibit 7-9 cm', 360000], ['Pakan 781 90kg', 990000]],
+        panenKg: 0, panenRp: 0, panenRiwayat: [], matiRiwayat: [],
+        banyuRiwayat: [{ tgl: new Date().toLocaleDateString('id-ID'), ph: 7.4, warna: 'Normal' }], samp: [], riwayat: ['Data contoh v.2']
+      });
+      this.state.db.sel = this.state.db.kolam.length - 1;
+      UI.$('onboardingModal').hidden = true;
+      this.save();
+    });
+    UI.$('btnStartOnboarding').addEventListener('click', () => {
+      UI.$('onboardingModal').hidden = true;
+      this.go('lainnya', 'profNama');
+    });
+    UI.$('btnLogin').addEventListener('click', async () => {
+      try { await auth.signInWithEmailAndPassword(UI.$('authEmail').value, UI.$('authPass').value); }
+      catch (e) { UI.$('authMsg').textContent = e.message; }
+    });
+    UI.$('btnRegister').addEventListener('click', async () => {
+      try { await auth.createUserWithEmailAndPassword(UI.$('authEmail').value, UI.$('authPass').value); }
+      catch (e) { UI.$('authMsg').textContent = e.message; }
+    });
+    UI.$('btnReset').addEventListener('click', async () => {
+      const email = UI.$('authEmail').value;
+      if (!email) return (UI.$('authMsg').textContent = 'Isi email dulu.');
+      try { await auth.sendPasswordResetEmail(email); UI.$('authMsg').textContent = 'Link reset terkirim ke email.'; }
+      catch (e) { UI.$('authMsg').textContent = e.message; }
+    });
+    UI.$('btnLogout').addEventListener('click', () => auth?.signOut());
+    window.addEventListener('online', () => { UI.$('offlineBanner').hidden = true; this.save(); });
+    window.addEventListener('offline', () => { UI.$('offlineBanner').hidden = false; });
+  },
+  init() {
+    this.bindEvents();
+    UI.$('offlineBanner').hidden = navigator.onLine;
+    if (!auth) {
+      UI.$('splash').hidden = true;
+      this.state.db = Store.loadLocal(null) || Store.defaultDb();
+      UI.$('appView').hidden = false;
+      UI.render(this.state);
+      return;
+    }
+    auth.onAuthStateChanged(async user => {
+      this.state.user = user;
+      UI.$('splash').hidden = true;
+      UI.$('authView').hidden = Boolean(user);
+      UI.$('appView').hidden = !user;
+      if (!user) return;
+      let loaded = Store.loadLocal(user.uid);
+      if (fs && navigator.onLine) {
+        try {
+          const doc = await fs.collection('users').doc(user.uid).get();
+          if (doc.exists && doc.data().db) {
+            const raw = typeof doc.data().db === 'string' ? JSON.parse(doc.data().db) : doc.data().db;
+            loaded = Store.normalize(raw);
+          }
+        } catch (e) { console.warn('Load Firestore fallback:', e); }
+      }
+      this.state.db = loaded || Store.defaultDb();
+      Store.saveLocal(this.state.db, user.uid);
+      if (!this.state.db.profil?.nama && this.state.db.kolam.every(k => !k.tebar)) {
+        UI.$('onboardingModal').hidden = false;
+      }
+      UI.render(this.state);
+    });
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => App.init());
+
   </script>
+  <script>
+    window.addEventListener('error', function (e) {
+      var s = document.getElementById('splash');
+      if (s && !s.hidden) {
+        s.innerHTML = '<img src="logo.jpg" alt="KolamKu" style="width:96px;border-radius:16px"><b>KolamKu v.2</b><small style="color:#b00020;padding:0 16px;text-align:center">Peringatan: ' + (e.message || 'cek koneksi/SDK') + '</small>';
+      }
+    });
+    setTimeout(function () {
+      var s = document.getElementById('splash');
+      var app = document.getElementById('appView');
+      var auth = document.getElementById('authView');
+      if (s && !s.hidden) {
+        s.hidden = true;
+        if (app && app.hidden && auth && auth.hidden) auth.hidden = false;
+      }
+    }, 3500);
+  </script>
+
 </body>
 </html>
