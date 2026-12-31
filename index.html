@@ -3,11 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>KolamKu v.8 - Catatan Budidaya Ikan</title>
+  <title>KolamKu - Catatan Budidaya Ikan Air Tawar</title>
+  <meta name="description" content="KolamKu, Koncone Wong Kolam. Aplikasi gratis kanggo pembudidaya ikan air tawar: catat pakan, stok pakan, sampling, biomassa, FCR, biaya produksi lan perkiraan panen.">
+  <link rel="canonical" href="https://kolamku.github.io/">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="logo.jpg">
-  <link rel="apple-touch-icon" href="logo.jpg">
+  <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#087f5f">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KolamKu">
+  <meta property="og:title" content="KolamKu - Koncone Wong Kolam">
+  <meta property="og:description" content="Aplikasi gratis kanggo pembudidaya ikan air tawar: catat pakan, sampling, biomassa, FCR, biaya lan perkiraan panen.">
+  <meta property="og:url" content="https://kolamku.github.io/">
+  <meta property="og:image" content="https://kolamku.github.io/logo.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="KolamKu - Koncone Wong Kolam">
+  <meta name="twitter:description" content="Aplikasi gratis kanggo pembudidaya ikan air tawar: catat pakan, sampling, biomassa, FCR, biaya lan perkiraan panen.">
+  <meta name="twitter:image" content="https://kolamku.github.io/logo.jpg">
   <style>
 :root {
   --bg: #eef7f2;
@@ -292,7 +304,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
   <section id="onboardingModal" class="modal" hidden>
     <div class="card modal-card">
       <span class="badge">Panduan Cepat Pemula</span>
-      <h2>Selamat Datang di KolamKu v.8</h2>
+      <h2>Selamat Datang di KolamKu</h2>
       <ol class="steps">
         <li><b>Lengkapi Profil & Wilayah</b> agar data usaha rapi.</li>
         <li><b>Pilih Kolam Awal</b> (buat kolam baru atau muat data contoh).</li>
@@ -868,7 +880,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <div id="docViewer" class="doc-box"></div>
         </div>
         <div class="footer-legal">
-          KolamKu v.8 • Kompatibel Arsip v.1
+          KolamKu • Kompatibel Arsip v.1
           <div>
             <button type="button" data-open-doc="panduan">Panduan</button>
             <button type="button" data-open-doc="tentang">Tentang</button>
@@ -1907,7 +1919,7 @@ const GrowthFeatures = {
     const m = Calc.kolamMetrics(k);
     const bep = m.bio > 0 ? Calc.rp(m.modal / m.bio) : '-';
     return [
-      `*LAPORAN KOLAMKU v.5*`,
+      `*LAPORAN KOLAMKU*`,
       `Usaha: ${db.profil?.nama || 'KolamKu'}`,
       `Kolam: ${k.nama} (${k.iwak || 'Lele'}) | DOC ${m.doc} hari`,
       `Populasi: ${m.pop.toLocaleString('id-ID')} ekor (SR ${m.sr.toFixed(1)}%)`,
@@ -2131,7 +2143,7 @@ const ProFeatures = {
 const LegalDocs = {
   docs: {
     panduan: {
-      title: 'Panduan Penggunaan KolamKu v.8',
+      title: 'Panduan Penggunaan KolamKu',
       body: `1. Profil & Kolam: Isi nama usaha di tab Lainnya, lalu buat kolam atau muat Data Contoh.
 2. Catat Harian: Input pakan di tab Pakan (otomatis mengurangi stok), kematian & sampling di tab Kolam.
 3. Kualitas Air: Masukkan pH, suhu, amonia, dan DO untuk saran otomatis (pH ideal 6,5 - 8,5).
@@ -2139,7 +2151,7 @@ const LegalDocs = {
 5. Cadangan: Gunakan Export JSON secara berkala sebelum membersihkan cache browser.`
     },
     tentang: {
-      title: 'Tentang KolamKu v.8',
+      title: 'Tentang KolamKu',
       body: `KolamKu adalah aplikasi catatan budidaya ikan (Lele, Nila, Patin, Gurame, Bawal, Mas) yang dirancang agar ringan di HP, mendukung mode offline-first, dan menyatukan fitur inti v.1 (Grafik, Pasar, Analisa AI, Jadwal, Obat, & Laporan).
 Arsitektur: Single-file PWA untuk GitHub Pages + Firebase Auth & Firestore (users/{uid}).`
     },
@@ -2204,7 +2216,7 @@ document.addEventListener('DOMContentLoaded', () => LegalDocs.init());
     window.addEventListener('error', function (e) {
       var s = document.getElementById('splash');
       if (s && !s.hidden) {
-        s.innerHTML = '<img src="logo.jpg" alt="KolamKu" style="width:96px;border-radius:16px"><b>KolamKu v.8</b><small style="color:#b00020;padding:0 16px;text-align:center">Peringatan: ' + (e.message || 'cek koneksi/SDK') + '</small>';
+        s.innerHTML = '<img src="logo.jpg" alt="KolamKu" style="width:96px;border-radius:16px"><b>KolamKu</b><small style="color:#b00020;padding:0 16px;text-align:center">Peringatan: ' + (e.message || 'cek koneksi/SDK') + '</small>';
       }
     });
     setTimeout(function () {
