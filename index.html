@@ -21,6 +21,7 @@
   --border: #d9ebe1;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   font-family: system-ui, -apple-system, Arial, sans-serif;
@@ -952,5 +953,11 @@ document.addEventListener('DOMContentLoaded', () => App.init());
     }, 3500);
   </script>
 
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+  if (window.caches) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+}
+</script>
 </body>
 </html>
