@@ -107,6 +107,13 @@ button {
 .row-item { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eef4f0; }
 .kolam-item { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 8px; cursor: pointer; }
 .kolam-item.active { border-color: var(--primary); background: #f2fbf6; }
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.detail-grid div{background:#f2fbf6;border:1px solid var(--border);border-radius:12px;padding:8px 10px}
+.detail-grid span{display:block;font-size:11px;color:var(--muted)}
+.detail-grid b{font-size:15px;color:var(--primary)}
+.total-box{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-radius:16px;padding:14px;margin:10px 0}
+.total-box span{display:block;font-size:12px;opacity:.9}.total-box b{font-size:22px}
+
 .page { display: none; }
 .page.active { display: block; }
 .bottom-nav {
@@ -397,6 +404,9 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
 
       <!-- 2. KOLAM -->
       <section id="page-kolam" class="page">
+        <div class="card"><h2>Dasbor Rincian Per Kolam</h2>
+          <p class="muted" style="font-size:13px;margin:4px 0 0">Ketuk kolam untuk menjadikannya kolam aktif.</p>
+          <div id="kolamTotalBox"></div><div id="kolamDetailList"></div></div>
         <div class="card">
           <div class="row-head">
             <h2>Daftar Kolam</h2>
@@ -1084,6 +1094,12 @@ const UI = {
         <small>${x.iwak || 'Lele'} • DOC ${m.doc} • ${m.pop.toLocaleString('id-ID')} ekor • ${m.bio.toFixed(1)} kg</small>
       </div>`;
     }).join('');
+    const fmt=(n,d=1)=>Number(n||0).toFixed(d).replace('.',',');
+    const totModalSemua=db.kolam.reduce((a,x)=>a+Calc.kolamMetrics(x).modal,0);
+    const totMasukSemua=db.kolam.reduce((a,x)=>a+Calc.kolamMetrics(x).masuk,0);
+    const totBioSemua=db.kolam.reduce((a,x)=>a+Calc.kolamMetrics(x).bio,0);
+    this.$('kolamTotalBox').innerHTML=`<div class="total-box"><span>Total Modal Semua Kolam (${db.kolam.length} kolam)</span><b>${Calc.rp(totModalSemua)}</b><div class="detail-grid"><div><span>Total Biomassa Semua Kolam</span><b>${fmt(totBioSemua)} kg</b></div><div><span>Total Uang Masuk / Panen</span><b>${Calc.rp(totMasukSemua)}</b></div><div><span>Total Untung / Rugi</span><b>${Calc.rp(totMasukSemua-totModalSemua)}</b></div><div><span>Stok Pakan Gudang</span><b>${fmt(db.stok)} kg</b></div></div></div>`;
+    this.$('kolamDetailList').innerHTML=db.kolam.map((x,i)=>{const m=Calc.kolamMetrics(x);const saran=m.bio*Number(x.dosis||3)/100;return `<div class="kolam-item ${i===db.sel?'active':''}" data-select-kolam="${i}"><b>🐟 ${x.nama}</b> <small>${x.iwak||'Lele'} • ${x.sistem||'-'}${i===db.sel?' • Kolam aktif':''}</small><div class="detail-grid"><div><span>DOC</span><b>${m.doc} hari</b></div><div><span>Populasi Hidup</span><b>${m.pop.toLocaleString('id-ID')} ekor</b></div><div><span>Mati</span><b>${Number(x.mati||0).toLocaleString('id-ID')} ekor</b></div><div><span>SR (Hidup)</span><b>${fmt(m.sr)}%</b></div><div><span>Bobot Awal → Sekarang</span><b>${fmt(x.bobotAwal)} → ${fmt(x.bobot)} gram</b></div><div><span>Biomassa Kolam Ini</span><b>${fmt(m.bio)} kg</b></div><div><span>Pakan Terpakai</span><b>${fmt(x.pakan,3)} kg</b></div><div><span>Saran Pakan / Hari</span><b>${fmt(saran,2)} kg</b></div><div><span>FCR Kolam Ini</span><b>${m.fcr?fmt(m.fcr,2):'-'}</b></div><div><span>Modal Kolam Ini</span><b>${Calc.rp(m.modal)}</b></div><div><span>Uang Masuk / Panen</span><b>${Calc.rp(m.masuk)}</b></div><div><span>Untung / Rugi Kolam Ini</span><b>${Calc.rp(m.masuk-m.modal)}</b></div></div></div>`;}).join('');
 
     this.$('airHistory').innerHTML = (k.banyuRiwayat || []).slice(0, 5)
       .map(a => `<div class="row-item"><span>${a.tgl} • pH ${a.ph}</span><small>${a.warna || 'Normal'}</small></div>`).join('') || '<small class="muted">Belum ada catatan air.</small>';
@@ -1196,6 +1212,7 @@ const App = {
       this.state.db.sel = Number(card.dataset.selectKolam) || 0;
       this.save();
     });
+    UI.$('kolamDetailList').addEventListener('click',e=>{const c=e.target.closest('[data-select-kolam]');if(!c)return;this.state.db.sel=Number(c.dataset.selectKolam)||0;this.save();});
     UI.$('btnToggleAddKolam').addEventListener('click', () => {
       const f = UI.$('formAddKolam');
       f.hidden = !f.hidden;
@@ -2118,8 +2135,8 @@ const ProFeatures = {
         btn.classList.add('active');
         const target = document.querySelector(btn.dataset.jump);
         const page = target?.closest('.page');
-        if (page && page.hidden) document.querySelector('[data-go="' + page.id.replace('page-','') + '"]')?.click();
-        setTimeout(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        if (page && !page.classList.contains('active')) document.querySelector('[data-go="' + page.id.replace('page-','') + '"]')?.click();
+        setTimeout(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
       });
     });
   }
