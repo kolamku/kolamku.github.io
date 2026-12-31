@@ -321,7 +321,22 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <h3>Jadwal & Catatan Terdekat</h3>
           <div id="dashboardSchedule"></div>
         </div>
-      </section>
+      <div class="card">
+          <h3>Jadwal Rutin, Sortir &amp; Pengingat</h3>
+          <div class="duo">
+            <div><label>Jenis Jadwal</label><select id="jadJenis"><option>Sampling Bobot</option><option>Ganti Air / Sifon</option><option>Pemberian Probiotik</option><option>Sortir Ukuran</option><option>Cek Filter / Aerasi</option></select></div>
+            <div><label>Tanggal</label><input id="jadTgl" type="date"></div>
+          </div>
+          <label>Catatan Jadwal</label><input id="jadCat" placeholder="Contoh: Cek amonia &amp; ukur 30 ekor">
+          <button id="btnAddJadwal" type="button" class="btn-soft">Tambah Jadwal Kolam Aktif</button>
+          <div id="jadwalList" style="margin-top:8px"></div>
+        </div>
+<div class="card" id="checklistCard">
+          <h3>Checklist Harian &amp; Mingguan Kolam</h3>
+          <div id="checklistItems"></div>
+          <button id="btnResetChecklist" type="button" class="btn-outline btn-sm" style="margin-top:8px">Reset Checklist Hari Ini</button>
+        </div>
+</section>
 
       <!-- 2. KOLAM -->
       <section id="page-kolam" class="page">
@@ -387,7 +402,75 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <h3>Riwayat Kolam Aktif</h3>
           <div id="kolamHistory"></div>
         </div>
-      </section>
+      <div class="card">
+          <h3>Kalkulator Bioflok Cepat</h3>
+          <div class="duo">
+            <div><label>Diameter (m)</label><input id="bioDia" type="text" inputmode="decimal" value="3"></div>
+            <div><label>Tinggi Air (cm)</label><input id="bioTinggi" type="text" inputmode="decimal" value="80"></div>
+          </div>
+          <div id="bioCalcResult" class="hint-box"></div>
+        </div>
+<div class="card">
+          <div class="row-head">
+            <h3>Analitik Multi-Grafik &amp; Kesehatan Kolam</h3>
+            <div class="sub-tabs" id="chartTabs">
+              <button type="button" class="sub-tab active" data-chart="bobot">Bobot (g)</button>
+              <button type="button" class="sub-tab" data-chart="air">pH Air</button>
+              <button type="button" class="sub-tab" data-chart="kas">Arus Kas</button>
+            </div>
+          </div>
+          <canvas id="chartCanvas" height="205" style="width:100%;border:1px solid var(--border);border-radius:12px;background:#f8fcfa"></canvas>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:#087f5f"></i>Seri Utama</span>
+            <span><i class="legend-dot" style="background:#e67700"></i>Rata-rata / Target</span>
+          </div>
+          <small id="chartCaption" class="muted">Menampilkan riwayat bobot sampling kolam aktif.</small>
+          <div class="mini-grid">
+            <div class="mini-box"><span>Survival Rate</span><strong id="healthSr">0%</strong></div>
+            <div class="mini-box"><span>Skor Air</span><strong id="healthAir">-</strong></div>
+            <div class="mini-box"><span>Margin Panen</span><strong id="healthMargin">Rp0</strong></div>
+          </div>
+        </div>
+<div class="card">
+          <h3>Buku Obat, Probiotik &amp; Perawatan</h3>
+          <div class="duo">
+            <div><label>Nama Produk</label><input id="obatNama" placeholder="Contoh: EM4 / Garam Ikan"></div>
+            <div><label>Dosis / Takaran</label><input id="obatDosis" placeholder="Contoh: 500 ml / 2 kg"></div>
+          </div>
+          <label>Tujuan Pemakaian</label><input id="obatTujuan" placeholder="Contoh: Tekan bau &amp; stabilkan bioflok">
+          <button id="btnAddObat" type="button" class="btn-outline">Catat Pemakaian</button>
+          <div id="obatList" style="margin-top:8px"></div>
+        </div>
+<div class="card" id="smartScoreCard">
+          <div class="row-head">
+            <h3>Skor Kesehatan Kolam &amp; Peringatan Dini</h3>
+            <span id="smartGradeBadge" class="badge-pill">Grade -</span>
+          </div>
+          <div class="score-bar"><div id="smartScoreFill" class="score-fill" style="width:0%"></div></div>
+          <div id="smartAlertsBox" class="hint-box">Menghitung skor kesehatan dari SR, pH, FCR, dan stok pakan...</div>
+        </div>
+<div class="card" id="diagCard">
+          <h3>Diagnosa Gejala Ikan &amp; Pertolongan Cepat</h3>
+          <div class="chip-row" id="diagChips">
+            <button type="button" class="chip active" data-diag="megap">Megap-megap di permukaan</button>
+            <button type="button" class="chip" data-diag="putih">Bintik putih / jamur</button>
+            <button type="button" class="chip" data-diag="kembung">Perut kembung / nafsu turun</button>
+            <button type="button" class="chip" data-diag="luka">Luka / sirip geripis</button>
+          </div>
+          <div id="diagResult" class="hint-box"></div>
+        </div>
+<div class="card" id="compareCard">
+          <h3>Perbandingan Antar Kolam (Multi-Kolam)</h3>
+          <div style="overflow-x:auto">
+            <table class="table-mini" id="kolamCompareTable">
+              <thead>
+                <tr><th>Kolam</th><th>DOC</th><th>SR</th><th>FCR</th><th>Est. Untung</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+</section>
 
       <!-- 3. PAKAN -->
       <section id="page-pakan" class="page">
@@ -425,7 +508,42 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           </div>
           <button id="btnSaveAlarm" type="button" class="btn-outline">Simpan Alarm</button>
         </div>
-      </section>
+      <div class="card">
+          <h3>Kalkulator Pakan, Padat Tebar &amp; Probiotik</h3>
+          <div class="duo">
+            <div><label>Target SR (%)</label><input id="simSr" type="number" min="1" max="100" value="85"></div>
+            <div><label>Target Bobot Panen (g)</label><input id="simBobot" type="number" min="10" value="125"></div>
+          </div>
+          <div class="duo">
+            <div><label>Estimasi FCR</label><input id="simFcr" type="text" inputmode="decimal" value="1,05"></div>
+            <div><label>Harga Pakan / kg (Rp)</label><input id="simHargaPakan" type="number" min="0" value="11000"></div>
+          </div>
+          <div id="simResult" class="hint-box">Hitung estimasi kebutuhan pakan &amp; biaya siklus.</div>
+        </div>
+<div class="card" id="hppPakanCard">
+          <div class="row-head">
+            <h3>Kalkulator HPP Pakan Mandiri (Formulasi)</h3>
+            <span class="tag-ok">Hemat Biaya</span>
+          </div>
+          <div class="duo">
+            <div><label>Tepung Ikan / Maggot (kg)</label><input id="hppIkanKg" type="number" min="0" value="30"></div>
+            <div><label>Harga / kg (Rp)</label><input id="hppIkanRp" type="number" min="0" value="14000"></div>
+          </div>
+          <div class="duo">
+            <div><label>Dedak / Bekatul (kg)</label><input id="hppDedakKg" type="number" min="0" value="40"></div>
+            <div><label>Harga / kg (Rp)</label><input id="hppDedakRp" type="number" min="0" value="3500"></div>
+          </div>
+          <div class="duo">
+            <div><label>Bungkil Kedelai / Ampas (kg)</label><input id="hppKedelaiKg" type="number" min="0" value="30"></div>
+            <div><label>Harga / kg (Rp)</label><input id="hppKedelaiRp" type="number" min="0" value="7500"></div>
+          </div>
+          <div class="duo">
+            <div><label>Harga Pelet Pabrik / kg (Rp)</label><input id="hppPabrikRp" type="number" min="0" value="11500"></div>
+            <div><label>Target Pakan Siklus (kg)</label><input id="hppTargetKg" type="number" min="0" value="500"></div>
+          </div>
+          <div id="hppResult" class="hint-box"></div>
+        </div>
+</section>
 
       <!-- 4. PANEN -->
       <section id="page-panen" class="page">
@@ -451,7 +569,64 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <button id="btnSavePanen" type="button">Simpan Panen ke Keuangan</button>
           <div id="panenHistory"></div>
         </div>
-      </section>
+      <div class="card">
+          <h3>Pasar / Info Harga &amp; Pengepul <small class="muted">(harga awal contoh, isi harga daerahmu)</small></h3>
+          <div class="duo">
+            <select id="pasarIkan">
+              <option value="Lele">Lele Konsumsi</option>
+              <option value="Nila">Nila</option>
+              <option value="Patin">Patin</option>
+              <option value="Gurame">Gurame</option>
+            </select>
+            <input id="pasarWilayah" placeholder="Wilayah (mis. Karanganyar)">
+          </div>
+          <div id="pasarList" style="margin-top:8px"></div>
+          <hr class="sep">
+          <div class="duo">
+            <input id="lapakNama" placeholder="Nama lapak / pembeli">
+            <input id="lapakHarga" type="number" placeholder="Harga / kg (Rp)">
+          </div>
+          <div class="duo"><input id="lapakWa" type="tel" placeholder="No WA pengepul (08...)"></div>
+          <button id="btnAddLapak" type="button" class="btn-soft">Simpan Catatan Harga Pasar</button>
+        </div>
+<div class="card" id="pengepulCard">
+          <div class="row-head">
+            <h3>Mode Pengepul &amp; Rekap Setoran Petani</h3>
+            <span class="tag-warn">Kemitraan</span>
+          </div>
+          <div class="duo">
+            <div><label>Nama Petani / Mitra</label><input id="setorPetani" placeholder="Contoh: Pak Slamet"></div>
+            <div><label>Berat Setor (kg)</label><input id="setorKg" type="text" inputmode="decimal" placeholder="120"></div>
+          </div>
+          <div class="duo">
+            <div><label>Harga Deal / kg (Rp)</label><input id="setorHarga" type="number" min="0" value="19000"></div>
+            <div><label>Status Bayar</label><select id="setorStatus"><option>Lunas</option><option>DP / Sebagian</option><option>Tempo</option></select></div>
+          </div>
+          <button id="btnAddSetor" type="button" class="btn-soft">Catat Setoran Mitra</button>
+          <div id="setorSummary" class="hint-box" style="margin-top:8px"></div>
+          <div id="setorList"></div>
+        </div>
+<div class="card" id="targetSiklusCard">
+          <h3>Kalkulator Target Panen &amp; Waktu (DOC)</h3>
+          <div class="duo">
+            <div><label>Pertumbuhan / hari (g)</label><input id="growthPerDay" type="text" inputmode="decimal" value="1,8"></div>
+            <div><label>Target Bobot Panen (g)</label><input id="targetHarvestG" type="number" min="10" value="125"></div>
+          </div>
+          <div id="targetSiklusResult" class="hint-box"></div>
+        </div>
+<div class="card" id="gradeSimCard">
+          <h3>Simulasi Grading &amp; Harga Jual (Ukuran Konsumsi)</h3>
+          <div class="duo">
+            <div><label>Grade A (isi 6-8/kg, Rp)</label><input id="hargaGradeA" type="number" value="21000"></div>
+            <div><label>Grade B (isi 9-12/kg, Rp)</label><input id="hargaGradeB" type="number" value="18500"></div>
+          </div>
+          <div class="duo">
+            <div><label>Porsi Grade A (%)</label><input id="porsiGradeA" type="number" min="0" max="100" value="65"></div>
+            <div><label>Potongan Susut / Sortir (%)</label><input id="susutPanen" type="number" min="0" max="30" value="5"></div>
+          </div>
+          <div id="gradeSimResult" class="hint-box"></div>
+        </div>
+</section>
 
       <!-- 5. KEUANGAN -->
       <section id="page-keuangan" class="page">
@@ -474,7 +649,23 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <button id="btnSaveBiaya" type="button">Simpan Transaksi</button>
           <div id="biayaList"></div>
         </div>
-      </section>
+      <div class="card">
+          <h3>Laporan Ringkas Siklus (Cetak / Salin)</h3>
+          <pre id="reportPreview" style="white-space:pre-wrap;background:#f4faf7;padding:12px;border-radius:12px;font-size:12px;border:1px solid var(--border);margin:0 0 8px"></pre>
+          <div class="duo">
+            <button id="btnCopyReport" type="button" class="btn-outline">Salin Ringkasan</button>
+            <button id="btnPrintReport" type="button" class="btn-soft">Cetak / Simpan PDF</button>
+          </div>
+        </div>
+<div class="card" id="shareCard">
+          <h3>Bagikan Laporan WhatsApp &amp; Export CSV</h3>
+          <div class="duo">
+            <button id="btnCopyWa" type="button">📲 Salin Format WhatsApp</button>
+            <button id="btnExportCsv" type="button" class="btn-outline">📊 Export CSV Transaksi</button>
+          </div>
+          <small class="muted" id="shareStatus" style="display:block;margin-top:6px">Siap dibagikan ke grup pembudidaya, pengepul, atau investor.</small>
+        </div>
+</section>
 
       <!-- 6. LAINNYA -->
       <section id="page-lainnya" class="page">
@@ -505,14 +696,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           </div>
         </div>
 
-        <div class="card">
-          <h3>Kalkulator Bioflok Cepat</h3>
-          <div class="duo">
-            <div><label>Diameter (m)</label><input id="bioDia" type="text" inputmode="decimal" value="3"></div>
-            <div><label>Tinggi Air (cm)</label><input id="bioTinggi" type="text" inputmode="decimal" value="80"></div>
-          </div>
-          <div id="bioCalcResult" class="hint-box"></div>
-        </div>
+        
 
         <div class="card">
           <h3>Cadangan & Data</h3>
@@ -524,85 +708,17 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
         </div>
 
 
-        <div class="card">
-          <h3>Pasar / Info Harga &amp; Pengepul <small class="muted">(harga awal contoh, isi harga daerahmu)</small></h3>
-          <div class="duo">
-            <select id="pasarIkan">
-              <option value="Lele">Lele Konsumsi</option>
-              <option value="Nila">Nila</option>
-              <option value="Patin">Patin</option>
-              <option value="Gurame">Gurame</option>
-            </select>
-            <input id="pasarWilayah" placeholder="Wilayah (mis. Karanganyar)">
-          </div>
-          <div id="pasarList" style="margin-top:8px"></div>
-          <hr class="sep">
-          <div class="duo">
-            <input id="lapakNama" placeholder="Nama lapak / pembeli">
-            <input id="lapakHarga" type="number" placeholder="Harga / kg (Rp)">
-          </div>
-          <div class="duo"><input id="lapakWa" type="tel" placeholder="No WA pengepul (08...)"></div>
-          <button id="btnAddLapak" type="button" class="btn-soft">Simpan Catatan Harga Pasar</button>
-        </div>
+        
 
 
 
-        <div class="card">
-          <div class="row-head">
-            <h3>Analitik Multi-Grafik &amp; Kesehatan Kolam</h3>
-            <div class="sub-tabs" id="chartTabs">
-              <button type="button" class="sub-tab active" data-chart="bobot">Bobot (g)</button>
-              <button type="button" class="sub-tab" data-chart="air">pH Air</button>
-              <button type="button" class="sub-tab" data-chart="kas">Arus Kas</button>
-            </div>
-          </div>
-          <canvas id="chartCanvas" height="205" style="width:100%;border:1px solid var(--border);border-radius:12px;background:#f8fcfa"></canvas>
-          <div class="legend-row">
-            <span><i class="legend-dot" style="background:#087f5f"></i>Seri Utama</span>
-            <span><i class="legend-dot" style="background:#e67700"></i>Rata-rata / Target</span>
-          </div>
-          <small id="chartCaption" class="muted">Menampilkan riwayat bobot sampling kolam aktif.</small>
-          <div class="mini-grid">
-            <div class="mini-box"><span>Survival Rate</span><strong id="healthSr">0%</strong></div>
-            <div class="mini-box"><span>Skor Air</span><strong id="healthAir">-</strong></div>
-            <div class="mini-box"><span>Margin Panen</span><strong id="healthMargin">Rp0</strong></div>
-          </div>
-        </div>
+        
 
-        <div class="card">
-          <h3>Jadwal Rutin, Sortir &amp; Pengingat</h3>
-          <div class="duo">
-            <div><label>Jenis Jadwal</label><select id="jadJenis"><option>Sampling Bobot</option><option>Ganti Air / Sifon</option><option>Pemberian Probiotik</option><option>Sortir Ukuran</option><option>Cek Filter / Aerasi</option></select></div>
-            <div><label>Tanggal</label><input id="jadTgl" type="date"></div>
-          </div>
-          <label>Catatan Jadwal</label><input id="jadCat" placeholder="Contoh: Cek amonia &amp; ukur 30 ekor">
-          <button id="btnAddJadwal" type="button" class="btn-soft">Tambah Jadwal Kolam Aktif</button>
-          <div id="jadwalList" style="margin-top:8px"></div>
-        </div>
+        
 
-        <div class="card">
-          <h3>Kalkulator Pakan, Padat Tebar &amp; Probiotik</h3>
-          <div class="duo">
-            <div><label>Target SR (%)</label><input id="simSr" type="number" min="1" max="100" value="85"></div>
-            <div><label>Target Bobot Panen (g)</label><input id="simBobot" type="number" min="10" value="125"></div>
-          </div>
-          <div class="duo">
-            <div><label>Estimasi FCR</label><input id="simFcr" type="text" inputmode="decimal" value="1,05"></div>
-            <div><label>Harga Pakan / kg (Rp)</label><input id="simHargaPakan" type="number" min="0" value="11000"></div>
-          </div>
-          <div id="simResult" class="hint-box">Hitung estimasi kebutuhan pakan &amp; biaya siklus.</div>
-        </div>
+        
 
-        <div class="card">
-          <h3>Buku Obat, Probiotik &amp; Perawatan</h3>
-          <div class="duo">
-            <div><label>Nama Produk</label><input id="obatNama" placeholder="Contoh: EM4 / Garam Ikan"></div>
-            <div><label>Dosis / Takaran</label><input id="obatDosis" placeholder="Contoh: 500 ml / 2 kg"></div>
-          </div>
-          <label>Tujuan Pemakaian</label><input id="obatTujuan" placeholder="Contoh: Tekan bau &amp; stabilkan bioflok">
-          <button id="btnAddObat" type="button" class="btn-outline">Catat Pemakaian</button>
-          <div id="obatList" style="margin-top:8px"></div>
-        </div>
+        
 
 
 
@@ -620,73 +736,17 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <div id="aiHistoryList" style="margin-top:6px"></div>
         </div>
 
-        <div class="card">
-          <h3>Laporan Ringkas Siklus (Cetak / Salin)</h3>
-          <pre id="reportPreview" style="white-space:pre-wrap;background:#f4faf7;padding:12px;border-radius:12px;font-size:12px;border:1px solid var(--border);margin:0 0 8px"></pre>
-          <div class="duo">
-            <button id="btnCopyReport" type="button" class="btn-outline">Salin Ringkasan</button>
-            <button id="btnPrintReport" type="button" class="btn-soft">Cetak / Simpan PDF</button>
-          </div>
-        </div>
+        
 
 
 
-        <div class="card" id="hppPakanCard">
-          <div class="row-head">
-            <h3>Kalkulator HPP Pakan Mandiri (Formulasi)</h3>
-            <span class="tag-ok">Hemat Biaya</span>
-          </div>
-          <div class="duo">
-            <div><label>Tepung Ikan / Maggot (kg)</label><input id="hppIkanKg" type="number" min="0" value="30"></div>
-            <div><label>Harga / kg (Rp)</label><input id="hppIkanRp" type="number" min="0" value="14000"></div>
-          </div>
-          <div class="duo">
-            <div><label>Dedak / Bekatul (kg)</label><input id="hppDedakKg" type="number" min="0" value="40"></div>
-            <div><label>Harga / kg (Rp)</label><input id="hppDedakRp" type="number" min="0" value="3500"></div>
-          </div>
-          <div class="duo">
-            <div><label>Bungkil Kedelai / Ampas (kg)</label><input id="hppKedelaiKg" type="number" min="0" value="30"></div>
-            <div><label>Harga / kg (Rp)</label><input id="hppKedelaiRp" type="number" min="0" value="7500"></div>
-          </div>
-          <div class="duo">
-            <div><label>Harga Pelet Pabrik / kg (Rp)</label><input id="hppPabrikRp" type="number" min="0" value="11500"></div>
-            <div><label>Target Pakan Siklus (kg)</label><input id="hppTargetKg" type="number" min="0" value="500"></div>
-          </div>
-          <div id="hppResult" class="hint-box"></div>
-        </div>
+        
 
-        <div class="card" id="pengepulCard">
-          <div class="row-head">
-            <h3>Mode Pengepul &amp; Rekap Setoran Petani</h3>
-            <span class="tag-warn">Kemitraan</span>
-          </div>
-          <div class="duo">
-            <div><label>Nama Petani / Mitra</label><input id="setorPetani" placeholder="Contoh: Pak Slamet"></div>
-            <div><label>Berat Setor (kg)</label><input id="setorKg" type="text" inputmode="decimal" placeholder="120"></div>
-          </div>
-          <div class="duo">
-            <div><label>Harga Deal / kg (Rp)</label><input id="setorHarga" type="number" min="0" value="19000"></div>
-            <div><label>Status Bayar</label><select id="setorStatus"><option>Lunas</option><option>DP / Sebagian</option><option>Tempo</option></select></div>
-          </div>
-          <button id="btnAddSetor" type="button" class="btn-soft">Catat Setoran Mitra</button>
-          <div id="setorSummary" class="hint-box" style="margin-top:8px"></div>
-          <div id="setorList"></div>
-        </div>
+        
 
-        <div class="card" id="checklistCard">
-          <h3>Checklist Harian &amp; Mingguan Kolam</h3>
-          <div id="checklistItems"></div>
-          <button id="btnResetChecklist" type="button" class="btn-outline btn-sm" style="margin-top:8px">Reset Checklist Hari Ini</button>
-        </div>
+        
 
-        <div class="card" id="targetSiklusCard">
-          <h3>Kalkulator Target Panen &amp; Waktu (DOC)</h3>
-          <div class="duo">
-            <div><label>Pertumbuhan / hari (g)</label><input id="growthPerDay" type="text" inputmode="decimal" value="1,8"></div>
-            <div><label>Target Bobot Panen (g)</label><input id="targetHarvestG" type="number" min="10" value="125"></div>
-          </div>
-          <div id="targetSiklusResult" class="hint-box"></div>
-        </div>
+        
 
         <div class="card" id="backupCenterCard">
           <h3>Pulihkan Data dari File Cadangan</h3>
@@ -695,59 +755,15 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <small class="muted" id="importStatus">Pilih file cadangan yang pernah Anda simpan dari KolamKu v.1, v.5, atau v.6.</small>
         </div>
 
-        <div class="card" id="smartScoreCard">
-          <div class="row-head">
-            <h3>Skor Kesehatan Kolam &amp; Peringatan Dini</h3>
-            <span id="smartGradeBadge" class="badge-pill">Grade -</span>
-          </div>
-          <div class="score-bar"><div id="smartScoreFill" class="score-fill" style="width:0%"></div></div>
-          <div id="smartAlertsBox" class="hint-box">Menghitung skor kesehatan dari SR, pH, FCR, dan stok pakan...</div>
-        </div>
+        
 
-        <div class="card" id="diagCard">
-          <h3>Diagnosa Gejala Ikan &amp; Pertolongan Cepat</h3>
-          <div class="chip-row" id="diagChips">
-            <button type="button" class="chip active" data-diag="megap">Megap-megap di permukaan</button>
-            <button type="button" class="chip" data-diag="putih">Bintik putih / jamur</button>
-            <button type="button" class="chip" data-diag="kembung">Perut kembung / nafsu turun</button>
-            <button type="button" class="chip" data-diag="luka">Luka / sirip geripis</button>
-          </div>
-          <div id="diagResult" class="hint-box"></div>
-        </div>
+        
 
-        <div class="card" id="compareCard">
-          <h3>Perbandingan Antar Kolam (Multi-Kolam)</h3>
-          <div style="overflow-x:auto">
-            <table class="table-mini" id="kolamCompareTable">
-              <thead>
-                <tr><th>Kolam</th><th>DOC</th><th>SR</th><th>FCR</th><th>Est. Untung</th></tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
+        
 
-        <div class="card" id="gradeSimCard">
-          <h3>Simulasi Grading &amp; Harga Jual (Ukuran Konsumsi)</h3>
-          <div class="duo">
-            <div><label>Grade A (isi 6-8/kg, Rp)</label><input id="hargaGradeA" type="number" value="21000"></div>
-            <div><label>Grade B (isi 9-12/kg, Rp)</label><input id="hargaGradeB" type="number" value="18500"></div>
-          </div>
-          <div class="duo">
-            <div><label>Porsi Grade A (%)</label><input id="porsiGradeA" type="number" min="0" max="100" value="65"></div>
-            <div><label>Potongan Susut / Sortir (%)</label><input id="susutPanen" type="number" min="0" max="30" value="5"></div>
-          </div>
-          <div id="gradeSimResult" class="hint-box"></div>
-        </div>
+        
 
-        <div class="card" id="shareCard">
-          <h3>Bagikan Laporan WhatsApp &amp; Export CSV</h3>
-          <div class="duo">
-            <button id="btnCopyWa" type="button">📲 Salin Format WhatsApp</button>
-            <button id="btnExportCsv" type="button" class="btn-outline">📊 Export CSV Transaksi</button>
-          </div>
-          <small class="muted" id="shareStatus" style="display:block;margin-top:6px">Siap dibagikan ke grup pembudidaya, pengepul, atau investor.</small>
-        </div>
+        
 
         <div class="card" id="legalCenterCard">
           <div class="row-head">
