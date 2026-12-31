@@ -403,6 +403,42 @@ button {
           </div>
           <button id="btnLogout" type="button" class="btn-danger">Keluar / Logout</button>
         </div>
+        <div class="card">
+          <h3>Grafik Pertumbuhan Bobot</h3>
+          <canvas id="chartCanvas" height="190" style="width:100%;border:1px solid var(--border);border-radius:12px;background:#f8fcfa"></canvas>
+          <small id="chartCaption" class="muted">Menampilkan riwayat bobot sampling kolam aktif.</small>
+        </div>
+
+        <div class="card">
+          <h3>Pasar / Info Harga &amp; Pengepul</h3>
+          <div class="duo">
+            <select id="pasarIkan">
+              <option value="Lele">Lele Konsumsi</option>
+              <option value="Nila">Nila</option>
+              <option value="Patin">Patin</option>
+              <option value="Gurame">Gurame</option>
+            </select>
+            <input id="pasarWilayah" placeholder="Wilayah (mis. Karanganyar)">
+          </div>
+          <div id="pasarList" style="margin-top:8px"></div>
+          <hr class="sep">
+          <div class="duo">
+            <input id="lapakNama" placeholder="Nama lapak / pembeli">
+            <input id="lapakHarga" type="number" placeholder="Harga / kg (Rp)">
+          </div>
+          <button id="btnAddLapak" type="button" class="btn-soft">Simpan Catatan Harga Pasar</button>
+        </div>
+
+        <div class="card">
+          <h3>Tanya AI Budidaya</h3>
+          <div class="quick-grid" style="margin-bottom:8px">
+            <button type="button" class="btn-outline btn-sm" data-ai="FCR tinggi, apa penyebabnya?">FCR tinggi</button>
+            <button type="button" class="btn-outline btn-sm" data-ai="pH turun &amp; ikan megap-megap">pH &amp; DO drop</button>
+          </div>
+          <input id="aiInput" placeholder="Tanya soal pakan, air, penyakit, atau BEP...">
+          <button id="btnAskAi" type="button">Kirim Pertanyaan</button>
+          <div id="aiReply" class="hint-box" style="margin-top:10px">Siap membantu analisa berdasarkan data kolam aktif.</div>
+        </div>
       </section>
     </main>
 
@@ -933,6 +969,142 @@ const App = {
 };
 
 document.addEventListener('DOMContentLoaded', () => App.init());
+
+const ExtraFeatures = {
+  ensureData(db) {
+    if (!db) return;
+    db.pasar = Array.isArray(db.pasar) && db.pasar.length ? db.pasar : [
+      { ikan: 'Lele', wilayah: 'Karanganyar / Solo Raya', lapak: 'Pengepul Lokal', harga: 19500 },
+      { ikan: 'Nila', wilayah: 'Jawa Tengah', lapak: 'Pasar Induk', harga: 26000 },
+      { ikan: 'Patin', wilayah: 'Regional', lapak: 'Rumah Makan', harga: 18500 }
+    ];
+    db.aiChat = Array.isArray(db.aiChat) ? db.aiChat : [];
+  },
+  drawChart(kolam) {
+    const canvas = document.getElementById('chartCanvas');
+    if (!canvas || !kolam) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width = canvas.clientWidth || 320;
+    const h = canvas.height = 190;
+    ctx.clearRect(0, 0, w, h);
+
+    const samp = (kolam.samp || []).map(s => Number(s[1] || 0));
+    const series = samp.length ? samp : [Number(kolam.bobotAwal || 0), Number(kolam.bobot || 0)];
+    const maxVal = Math.max(1, ...series);
+
+    ctx.strokeStyle = '#cfe5d8';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 3; i++) {
+      const y = (h / 4) * i;
+      ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(w - 12, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#087f5f';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    series.forEach((val, idx) => {
+      const x = series.length === 1 ? w / 2 : 28 + (idx * (w - 44)) / (series.length - 1);
+      const y = h - 24 - ((val / maxVal) * (h - 48));
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = '#12352a';
+    ctx.font = '12px system-ui, sans-serif';
+    series.forEach((val, idx) => {
+      const x = series.length === 1 ? w / 2 : 28 + (idx * (w - 44)) / (series.length - 1);
+      const y = h - 24 - ((val / maxVal) * (h - 48));
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(`${val}g`, Math.max(4, x - 12), Math.max(14, y - 8));
+    });
+  },
+  renderPasar(db) {
+    const box = document.getElementById('pasarList');
+    if (!box) return;
+    const ikan = document.getElementById('pasarIkan')?.value || 'Lele';
+    const q = (document.getElementById('pasarWilayah')?.value || '').trim().toLowerCase();
+    const list = (db.pasar || []).filter(p =>
+      (!ikan || p.ikan === ikan || !q) &&
+      (!q || String(p.wilayah || '').toLowerCase().includes(q) || String(p.lapak || '').toLowerCase().includes(q))
+    );
+    box.innerHTML = (list.length ? list : db.pasar).slice(0, 6).map(p =>
+      `<div class="row-item"><span><b>${p.ikan}</b> • ${p.lapak} <small class="muted">(${p.wilayah})</small></span><b>${Calc.rp(p.harga)}/kg</b></div>`
+    ).join('');
+  },
+  answerAi(q, kolam, db) {
+    const m = Calc.kolamMetrics(kolam);
+    const t = q.toLowerCase();
+    const tips = [];
+    if (t.includes('fcr')) {
+      tips.push(`FCR kolam ${kolam.nama} saat ini ${m.fcr ? m.fcr.toFixed(2) : '-'}. Cek overfeeding, sisa pakan di dasar, dan kematian yang belum tercatat.`);
+    }
+    if (t.includes('ph') || t.includes('do') || t.includes('air') || t.includes('megap')) {
+      const lastAir = kolam.banyuRiwayat?.[0];
+      tips.push(lastAir
+        ? Calc.airAdvice(Number(lastAir.ph || 0), Number(lastAir.amonia || 0), Number(lastAir.dox || 0))
+        : 'Belum ada data air terbaru; ukur pH (ideal 6,5-8,5), puasakan pakan 24 jam bila ikan megap-megap, lalu tambah aerasi.');
+    }
+    if (t.includes('bep') || t.includes('untung') || t.includes('modal')) {
+      const bep = m.bio > 0 ? Calc.rp(m.modal / m.bio) : 'belum tersedia';
+      tips.push(`Modal tercatat ${Calc.rp(m.modal)}, estimasi BEP ${bep}/kg. Bandingkan dengan harga jual di tab Pasar.`);
+    }
+    if (!tips.length) {
+      tips.push(`Ringkasan ${kolam.nama}: DOC ${m.doc} hari, populasi ${m.pop} ekor, biomassa ${m.bio.toFixed(1)} kg, stok pakan ${Number(db.stok || 0).toFixed(1)} kg.`);
+    }
+    return tips.join(' ');
+  }
+};
+
+(function patchKolamKuExtras() {
+  const origRender = UI.render.bind(UI);
+  UI.render = function (state) {
+    origRender(state);
+    if (!state?.db) return;
+    ExtraFeatures.ensureData(state.db);
+    const k = state.db.kolam[state.db.sel] || state.db.kolam[0];
+    ExtraFeatures.drawChart(k);
+    ExtraFeatures.renderPasar(state.db);
+    const aiBox = document.getElementById('aiReply');
+    if (aiBox && state.db.aiChat.length) {
+      const last = state.db.aiChat[0];
+      aiBox.innerHTML = `<b>Tanya:</b> ${last.q}<br><b>Saran:</b> ${last.a}`;
+    }
+  };
+
+  document.getElementById('pasarIkan')?.addEventListener('change', () => ExtraFeatures.renderPasar(App.state.db));
+  document.getElementById('pasarWilayah')?.addEventListener('input', () => ExtraFeatures.renderPasar(App.state.db));
+  document.getElementById('btnAddLapak')?.addEventListener('click', () => {
+    const lapak = document.getElementById('lapakNama').value.trim();
+    const harga = Number(document.getElementById('lapakHarga').value || 0);
+    const ikan = document.getElementById('pasarIkan').value;
+    const wilayah = document.getElementById('pasarWilayah').value.trim() || 'Lokal';
+    if (!lapak || !harga) return alert('Isi nama lapak dan harga/kg.');
+    if (!App.state.db) return;
+    ExtraFeatures.ensureData(App.state.db);
+    App.state.db.pasar.unshift({ ikan, wilayah, lapak, harga });
+    document.getElementById('lapakNama').value = '';
+    document.getElementById('lapakHarga').value = '';
+    App.save();
+  });
+
+  document.querySelectorAll('[data-ai]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('aiInput').value = btn.dataset.ai;
+      document.getElementById('btnAskAi').click();
+    });
+  });
+  document.getElementById('btnAskAi')?.addEventListener('click', () => {
+    const inp = document.getElementById('aiInput');
+    const q = inp.value.trim();
+    if (!q || !App.state.db) return;
+    ExtraFeatures.ensureData(App.state.db);
+    const a = ExtraFeatures.answerAi(q, App.k(), App.state.db);
+    App.state.db.aiChat.unshift({ q, a, tgl: new Date().toLocaleDateString('id-ID') });
+    inp.value = '';
+    App.save();
+  });
+})();
+
 
   </script>
   <script>
