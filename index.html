@@ -217,12 +217,33 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
 .tag-ok { background:#e6f5ed; color:#087f5f; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
 .tag-warn { background:#fff3cd; color:#8a5a00; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
 
-  </style>
+  
+/* Splash & Login baru */
+.splash{background:radial-gradient(circle at 50% 18%,#b9f3d0 0,#35b978 38%,#067a4b 72%,#045c3a 100%);color:#fff;gap:6px;padding:24px;text-align:center}
+.splash img{width:min(78vw,320px);height:auto;max-height:52vh;border-radius:28px;object-fit:contain;background:#fff;padding:8px;box-shadow:0 18px 45px rgba(0,0,0,.28);animation:kolamFloat 2.2s ease-in-out infinite}
+.splash b{font-size:26px;letter-spacing:.3px;margin-top:8px}
+.splash small{opacity:.92;font-size:14px}
+.splash::after{content:"";width:150px;height:6px;border-radius:99px;margin-top:14px;background:linear-gradient(90deg,#ffe45c,#fff,#ffe45c);background-size:200% 100%;animation:kolamLoad 1.2s linear infinite}
+@keyframes kolamFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes kolamLoad{to{background-position:-200% 0}}
+.auth-wrap{background:radial-gradient(circle at 50% -10%,#c9f7da 0,#63cf96 34%,#0a8a55 68%,#05603c 100%);padding:18px 14px 28px}
+.auth-card{max-width:430px;border:0;border-radius:30px;padding:22px 20px 10px;box-shadow:0 22px 55px rgba(0,60,35,.35)}
+.auth-logo{width:min(72vw,260px);height:auto;max-height:240px;border-radius:24px;object-fit:contain;background:#fff}
+.auth-card h1{font-size:34px;margin:8px 0 2px;color:#075c3a}
+.auth-tagline{font-weight:800;color:#0a8a55;font-size:17px;margin:0 0 6px}
+.auth-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 16px}
+.auth-chips span{background:#e7f7ee;color:#067a4b;border:1px solid #bfe8d2;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.auth-card label{text-align:left;font-weight:700;color:#075c3a}
+.auth-card input{border-radius:14px;padding:14px;border:1.5px solid #cfe6d8;background:#f7fcf9;font-size:16px}
+.auth-card input:focus{outline:2px solid #35b978;border-color:#35b978;background:#fff}
+#btnLogin{background:linear-gradient(135deg,#12b76a,#067a4b);border-radius:16px;padding:16px;font-size:17px;font-weight:800;box-shadow:0 10px 22px rgba(6,122,75,.35);margin-top:8px}
+#btnRegister{border-radius:16px;padding:15px;font-size:16px;font-weight:800;border:2px solid #0a8a55;color:#067a4b;background:#fff}
+</style>
 </head>
 <body>
   <div id="splash" class="splash">
     <img src="logo.jpg" alt="KolamKu" onerror="this.style.display='none'">
-    <b>KolamKu v.8</b>
+    <b>Koncone Wong Kolam</b>
     <small>Menyiapkan data kolam...</small>
   </div>
 
@@ -231,7 +252,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
     <section class="card auth-card">
       <img src="logo.jpg" alt="Logo KolamKu" class="auth-logo" onerror="this.style.display='none'">
       <h1>KolamKu</h1>
-      <p class="muted">Catatan budidaya ikan yang rapi, cepat, dan ramah pemula.</p>
+      <p class="auth-tagline">Koncone Wong Kolam</p><p class="muted">Catatan budidaya ikan yang rapi, cepat, dan ramah pemula.</p><div class="auth-chips"><span>🐟 Kolam</span><span>🍽️ Pakan & FCR</span><span>🎣 Panen</span><span>💰 BEP</span><span>🤖 Tanya AI</span></div>
       <label for="authEmail">Email</label>
       <input id="authEmail" type="email" placeholder="nama@email.com" autocomplete="email">
       <label for="authPass">Kata Sandi</label>
@@ -245,7 +266,12 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
         <button type="button" data-auth-doc="privasi">Privasi</button>
         <button type="button" data-auth-doc="lisensi">Lisensi</button>
       </div>
-    </section>
+    <div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+<div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
+<div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
+<div><button type="button" data-auth-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
+</div>
+</section>
   </main>
 
   <!-- Onboarding -->
@@ -336,6 +362,11 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <div id="checklistItems"></div>
           <button id="btnResetChecklist" type="button" class="btn-outline btn-sm" style="margin-top:8px">Reset Checklist Hari Ini</button>
         </div>
+<div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+<div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
+<div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
+<div><button type="button" data-open-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
+</div>
 </section>
 
       <!-- 2. KOLAM -->
@@ -470,6 +501,11 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
             </table>
           </div>
         </div>
+<div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+<div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
+<div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
+<div><button type="button" data-open-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
+</div>
 </section>
 
       <!-- 3. PAKAN -->
@@ -543,6 +579,11 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           </div>
           <div id="hppResult" class="hint-box"></div>
         </div>
+<div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+<div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
+<div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
+<div><button type="button" data-open-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
+</div>
 </section>
 
       <!-- 4. PANEN -->
@@ -626,6 +667,11 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           </div>
           <div id="gradeSimResult" class="hint-box"></div>
         </div>
+<div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+<div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
+<div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
+<div><button type="button" data-open-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
+</div>
 </section>
 
       <!-- 5. KEUANGAN -->
@@ -665,6 +711,11 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           </div>
           <small class="muted" id="shareStatus" style="display:block;margin-top:6px">Siap dibagikan ke grup pembudidaya, pengepul, atau investor.</small>
         </div>
+<div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+<div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
+<div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
+<div><button type="button" data-open-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
+</div>
 </section>
 
       <!-- 6. LAINNYA -->
@@ -787,7 +838,12 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           </div>
         </div>
 
-      </section>
+      <div class="footer-legal" style="text-align:center;padding:18px 12px 90px;color:#5b6b60;font-size:12px;line-height:1.6">
+<div><b>© 2026 Hendri-KolamKu</b> • Lisensi Penggunaan Pembudidaya</div>
+<div>Gratis dipakai untuk budidaya pribadi &amp; komunitas. Dilarang menjual ulang aplikasi ini atau menghapus nama KolamKu tanpa izin pengembang. Aplikasi disediakan sebagaimana adanya, tanpa jaminan hasil panen, harga pasar, atau cuaca.</div>
+<div><button type="button" data-open-doc="lisensi" style="background:none;border:0;color:#0a7a4b;font-weight:700;text-decoration:underline">Baca Lisensi Lengkap</button></div>
+</div>
+</section>
     </main>
 
     <nav class="bottom-nav" aria-label="Menu Utama">
@@ -2028,11 +2084,8 @@ Arsitektur: Single-file PWA untuk GitHub Pages + Firebase Auth & Firestore (user
 • Tanpa Pelacakan Iklan: Aplikasi tidak menjual data budidaya Anda ke pihak ketiga.`
     },
     lisensi: {
-      title: 'Lisensi v.1 (Pemberitahuan & Ketentuan)',
-      body: `KolamKu v.1 / v.2 — Lisensi Penggunaan Pembudidaya & Pengembang Mandiri.
-• Anda diizinkan menggunakan, memodifikasi, dan menyesuaikan aplikasi ini untuk keperluan budidaya maupun pengembangan pribadi/komunitas.
-• Cantumkan atribusi nama proyek "KolamKu" pada turunan publik.
-• Perangkat lunak disediakan "sebagaimana adanya" tanpa jaminan atas fluktuasi harga pasar, cuaca, atau hasil panen.`
+      title: 'Lisensi KolamKu (Pemberitahuan & Ketentuan)',
+      body: `© 2026 Hendri-KolamKu — Lisensi Penggunaan Pembudidaya & Pengembang Mandiri. • Gratis digunakan untuk keperluan budidaya pribadi, kelompok, dan komunitas. • Dilarang menjual ulang, menyewakan, atau mengklaim aplikasi ini sebagai karya sendiri. • Dilarang menghapus nama, logo, dan pemberitahuan lisensi KolamKu tanpa izin tertulis pengembang. • Modifikasi untuk pemakaian sendiri diperbolehkan, turunan yang dibagikan ke publik wajib mencantumkan atribusi "Berdasarkan KolamKu". • Data budidaya yang Anda masukkan adalah milik Anda. • Aplikasi disediakan "sebagaimana adanya" tanpa jaminan atas hasil panen, fluktuasi harga pasar, cuaca, penyakit ikan, atau kerugian usaha. Keputusan budidaya tetap tanggung jawab pengguna. • Dengan menggunakan KolamKu, Anda dianggap menyetujui lisensi ini.`
     }
   },
   activeKey: 'panduan',
