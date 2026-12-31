@@ -211,7 +211,7 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
 .table-mini th { color:var(--primary); background:#f4faf7; }
 
 
-.jump-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; position:sticky; top:64px; z-index:10; background:rgba(238,247,242,.95); padding:8px; border-radius:14px; border:1px solid var(--border); backdrop-filter:blur(6px); }
+.jump-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; position:static; background:rgba(238,247,242,.95); padding:8px; border-radius:14px; border:1px solid var(--border);  }
 .jump-btn { width:auto; margin:0; padding:6px 10px; font-size:11px; border-radius:99px; background:#fff; color:var(--primary); border:1px solid var(--border); }
 .jump-btn.active, .jump-btn:hover { background:var(--primary); color:#fff; }
 .tag-ok { background:#e6f5ed; color:#087f5f; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
@@ -244,6 +244,14 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
 .bottom-nav button span{filter:grayscale(70%);opacity:.7;transition:all .2s}
 .bottom-nav button.active{background:linear-gradient(135deg,#12b76a,#067a4b);color:#fff;opacity:1;font-weight:800;box-shadow:0 6px 16px rgba(6,122,75,.35);transform:translateY(-4px)}
 .bottom-nav button.active span{filter:none;opacity:1;transform:scale(1.18)}
+
+/* Profil Usaha ringkas */
+#profilCard{padding:12px 14px}
+#profilCard h2{font-size:17px;margin:0 0 8px}
+#profilCard label{font-size:12px;margin:6px 0 2px}
+#profilCard input{padding:8px 10px;font-size:14px;border-radius:10px;margin:0}
+#profilCard .duo{gap:8px}
+#profilCard button{padding:10px;font-size:14px;border-radius:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -738,7 +746,32 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
           <button type="button" class="jump-btn" data-jump="#legalCenterCard">Dokumen v.1</button>
         </div>
 
-        <div class="card">
+        
+<div class="card" id="editDataCard">
+<button type="button" id="btnToggleEditData" style="width:100%;background:none;border:0;padding:4px 0;text-align:left;color:inherit">
+<h3 style="margin:0">✏️ Edit Data <span id="editDataArrow" style="float:right">▸</span></h3>
+<small class="muted">Kolam, pakan & keuangan dalam satu kartu. Ketuk untuk membuka.</small>
+</button>
+<div id="editDataBody" hidden>
+<h4>🐟 Kolam Aktif</h4>
+<label>Pilih Kolam</label><select id="edPilihKolam"></select>
+<label>Nama Kolam (ganti nama di sini)</label><input id="edNama">
+<div class="duo"><div><label>Jenis Ikan</label><input id="edIwak"></div><div><label>Sistem</label><input id="edSistem"></div></div>
+<div class="duo"><div><label>Tanggal Tebar</label><input id="edTgl" type="date"></div><div><label>Jumlah Tebar (ekor)</label><input id="edTebar" type="number" inputmode="numeric"></div></div>
+<div class="duo"><div><label>Mati (ekor)</label><input id="edMati" type="number" inputmode="numeric"></div><div><label>Bobot Awal (gram)</label><input id="edBobotAwal" type="number" inputmode="decimal"></div></div>
+<div class="duo"><div><label>Bobot Sekarang (gram)</label><input id="edBobot" type="number" inputmode="decimal"></div><div><label>Panjang (cm)</label><input id="edPanjang" type="number" inputmode="decimal"></div></div>
+<h4>🍽️ Pakan</h4>
+<div class="duo"><div><label>Stok Pakan (kg)</label><input id="edStok" type="number" inputmode="decimal"></div><div><label>Total Pakan Terpakai (kg)</label><input id="edPakan" type="number" inputmode="decimal"></div></div>
+<div class="duo"><div><label>Dosis (% biomassa)</label><input id="edDosis" type="number" inputmode="decimal"></div><div><label>Frekuensi / Hari</label><input id="edFreq" type="number" inputmode="numeric"></div></div>
+<h4>💰 Keuangan & Panen</h4>
+<div class="duo"><div><label>Total Modal / Biaya (Rp)</label><input id="edModal" type="number" inputmode="numeric"></div><div><label>Harga Jual Estimasi (Rp/kg)</label><input id="edHargaJual" type="number" inputmode="numeric"></div></div>
+<div class="duo"><div><label>Total Panen (kg)</label><input id="edPanenKg" type="number" inputmode="decimal"></div><div><label>Total Uang Panen (Rp)</label><input id="edPanenRp" type="number" inputmode="numeric"></div></div>
+<button type="button" id="btnSaveEditData">💾 Simpan Edit Data</button>
+<button type="button" id="btnHapusKolam" style="width:100%;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#dc2626;color:#fff;font-weight:800;font-size:15px">🗑️ Hapus Kolam Ini</button>
+<p id="editDataMsg" class="msg"></p>
+</div>
+</div>
+<div class="card" id="profilCard">
           <h2>Profil Usaha</h2>
           <label>Nama Usaha</label><input id="profNama" placeholder="Contoh: Berkah Lele">
           <label>Pemilik</label><input id="profPemilik" placeholder="Nama pemilik">
@@ -2189,6 +2222,64 @@ document.addEventListener('DOMContentLoaded', () => LegalDocs.init());
 (function(){
  setInterval(function(){var m=document.getElementById('onboardingModal');document.body.classList.toggle('onboarding-lock',!!(m&&!m.hidden));},400);
  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister();});});if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x);});});}
+})();
+</script>
+
+<script>
+(function(){
+ var body=document.getElementById('editDataBody');
+ function num(id){return Number(document.getElementById(id).value||0)}
+ function set(id,v){document.getElementById(id).value=(v==null?'':v)}
+ function fill(){
+   if(typeof App==='undefined'||!App.state.db)return;
+   var k=App.k(),db=App.state.db;
+   var sel=document.getElementById('edPilihKolam');sel.innerHTML=db.kolam.map(function(x,i){return '<option value="'+i+'">'+String(x.nama||('Kolam '+(i+1))).replace(/</g,'&lt;')+'</option>'}).join('');sel.value=String(db.sel||0);
+   set('edNama',k.nama);set('edIwak',k.iwak);set('edSistem',k.sistem);set('edTgl',k.tgl);
+   set('edTebar',k.tebar);set('edMati',k.mati);set('edBobotAwal',k.bobotAwal);set('edBobot',k.bobot);set('edPanjang',k.panjang);
+   set('edStok',db.stok);set('edPakan',k.pakan);set('edDosis',k.dosis);set('edFreq',k.freq);
+   var modal=(k.biaya||[]).reduce(function(a,b){return a+Math.max(0,Number(b[1]||0))},0);
+   set('edModal',modal);set('edHargaJual',k.hargaJual||document.getElementById('inpEstHarga')?.value||'');
+   set('edPanenKg',k.panenKg);set('edPanenRp',k.panenRp);
+ }
+ document.getElementById('btnToggleEditData').addEventListener('click',function(){
+   body.hidden=!body.hidden;
+   document.getElementById('editDataArrow').textContent=body.hidden?'▸':'▾';
+   if(!body.hidden)fill();
+ });
+ document.getElementById('edPilihKolam').addEventListener('change',function(){
+   App.state.db.sel=Number(this.value)||0;
+   App.save(); fill();
+   document.getElementById('editDataMsg').textContent='Kolam aktif: '+App.k().nama;
+ });
+ document.getElementById('btnHapusKolam').addEventListener('click',function(){
+   var db=App.state.db;
+   if(!db||!db.kolam.length)return;
+   if(db.kolam.length<=1){alert('Iki kolam terakhir, ora iso dihapus. Gawe kolam anyar sik nek arep ngganti.');return;}
+   var nama=App.k().nama;
+   if(!confirm('Hapus kolam "'+nama+'" ?\nKabeh data kolam iki ilang permanen.'))return;
+   if(!confirm('Yakin tenan? Kolam "'+nama+'" bakal dihapus.'))return;
+   db.kolam.splice(db.sel||0,1);
+   db.sel=0;
+   App.save(); fill();
+   document.getElementById('editDataMsg').textContent='🗑️ Kolam '+nama+' wes dihapus.';
+ });
+ document.getElementById('btnSaveEditData').addEventListener('click',function(){
+   var k=App.k(),db=App.state.db;
+   k.nama=document.getElementById('edNama').value.trim()||k.nama;
+   k.iwak=document.getElementById('edIwak').value.trim();k.sistem=document.getElementById('edSistem').value.trim();
+   k.tgl=document.getElementById('edTgl').value||k.tgl;
+   k.tebar=num('edTebar');k.mati=num('edMati');k.bobotAwal=num('edBobotAwal');k.bobot=num('edBobot');k.panjang=num('edPanjang');
+   db.stok=Math.max(0,num('edStok'));k.pakan=num('edPakan');k.dosis=num('edDosis')||3;k.freq=num('edFreq')||3;
+   var modalNow=(k.biaya||[]).reduce(function(a,b){return a+Math.max(0,Number(b[1]||0))},0);
+   var diff=num('edModal')-modalNow;
+   if(diff!==0)k.biaya.push(['Koreksi Edit Data',diff]);
+   k.hargaJual=num('edHargaJual');
+   var est=document.getElementById('inpEstHarga');if(est&&k.hargaJual)est.value=k.hargaJual;
+   k.panenKg=num('edPanenKg');k.panenRp=num('edPanenRp');
+   App.log('Edit data kolam, pakan & keuangan');
+   App.save();
+   document.getElementById('editDataMsg').textContent='✅ Edit data tersimpan, semua menu ikut terupdate.';
+ });
 })();
 </script>
 </body>
