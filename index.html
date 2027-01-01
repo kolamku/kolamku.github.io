@@ -559,14 +559,14 @@ body { background: radial-gradient(circle at top, #f3faf6 0%, var(--bg) 60%); }
         </div>
 
         <div class="card">
-          <h3>Tambah Stok Pakan</h3>
+          <h3>Stok Sak Pakan</h3><div id="stokWarn"></div><div id="stokSakList"></div><h4 style="margin:14px 0 6px">+ Restok / Tambah Pakan</h4>
           <div class="duo">
-            <div><label>Ukuran</label><select id="stokUkuran"><option>-2</option><option>-1</option><option selected>781</option><option>782</option><option>783</option><option>LP-1</option><option>LP-2</option></select></div>
+            <div><label>Nama Pakan</label><input id="stokNama" placeholder="Contoh: Safir"></div><div><label>Ukuran</label><select id="stokUkuran"><option>-2</option><option>-1</option><option selected>781</option><option>782</option><option>783</option><option>LP-1</option><option>LP-2</option></select></div>
             <div><label>Protein</label><select id="stokProtein"><option>28%</option><option>30%</option><option selected>32%</option><option>34%</option><option>36%</option></select></div>
           </div>
           <div class="duo">
-            <div><label>Berat (kg)</label><input id="stokKg" type="text" inputmode="decimal"></div>
-            <div><label>Total Harga (Rp)</label><input id="stokRp" type="number" min="0"></div>
+            <div><label>Jumlah Sak</label><input id="stokJmlSak" type="number" placeholder="Contoh: 2"></div><div><label>Berat Total (kg)</label><input id="stokKg" type="text" inputmode="decimal"></div>
+            <div><label>Isi per Sak (kg)</label><input id="stokSakKg" type="number" value="30"></div></div><div class="duo"><div><label>Batas Menipis (kg)</label><input id="stokBatas" type="number" value="15"></div><div><label>Harga per Sak (Rp)</label><input id="stokRp" type="number" min="0" placeholder="400000"></div>
           </div>
           <button id="btnAddStock" type="button" class="btn-soft">Simpan Stok Pakan</button>
           <div id="stokHistory"></div>
@@ -1098,8 +1098,8 @@ const UI = {
     const totModalSemua=db.kolam.reduce((a,x)=>a+Calc.kolamMetrics(x).modal,0);
     const totMasukSemua=db.kolam.reduce((a,x)=>a+Calc.kolamMetrics(x).masuk,0);
     const totBioSemua=db.kolam.reduce((a,x)=>a+Calc.kolamMetrics(x).bio,0);
-    this.$('kolamTotalBox').innerHTML=`<div class="total-box"><span>Total Modal Semua Kolam (${db.kolam.length} kolam)</span><b>${Calc.rp(totModalSemua)}</b><div class="detail-grid"><div><span>Total Biomassa Semua Kolam</span><b>${fmt(totBioSemua)} kg</b></div><div><span>Total Uang Masuk / Panen</span><b>${Calc.rp(totMasukSemua)}</b></div><div><span>Total Untung / Rugi</span><b>${Calc.rp(totMasukSemua-totModalSemua)}</b></div><div><span>Stok Pakan Gudang</span><b>${fmt(db.stok)} kg</b></div></div></div>`;
-    this.$('kolamDetailList').innerHTML=db.kolam.map((x,i)=>{const m=Calc.kolamMetrics(x);const saran=m.bio*Number(x.dosis||3)/100;return `<div class="kolam-item ${i===db.sel?'active':''}" data-select-kolam="${i}"><b>🐟 ${x.nama}</b> <small>${x.iwak||'Lele'} • ${x.sistem||'-'}${i===db.sel?' • Kolam aktif':''}</small><div class="detail-grid"><div><span>DOC</span><b>${m.doc} hari</b></div><div><span>Populasi Hidup</span><b>${m.pop.toLocaleString('id-ID')} ekor</b></div><div><span>Mati</span><b>${Number(x.mati||0).toLocaleString('id-ID')} ekor</b></div><div><span>SR (Hidup)</span><b>${fmt(m.sr)}%</b></div><div><span>Bobot Awal → Sekarang</span><b>${fmt(x.bobotAwal)} → ${fmt(x.bobot)} gram</b></div><div><span>Biomassa Kolam Ini</span><b>${fmt(m.bio)} kg</b></div><div><span>Pakan Terpakai</span><b>${fmt(x.pakan,3)} kg</b></div><div><span>Saran Pakan / Hari</span><b>${fmt(saran,2)} kg</b></div><div><span>FCR Kolam Ini</span><b>${m.fcr?fmt(m.fcr,2):'-'}</b></div><div><span>Modal Kolam Ini</span><b>${Calc.rp(m.modal)}</b></div><div><span>Uang Masuk / Panen</span><b>${Calc.rp(m.masuk)}</b></div><div><span>Untung / Rugi Kolam Ini</span><b>${Calc.rp(m.masuk-m.modal)}</b></div></div></div>`;}).join('');
+    this.$('kolamTotalBox').innerHTML=`<div class="total-box"><span>Total Modal Semua Kolam (${db.kolam.length} kolam)</span><b>${Calc.rp(totModalSemua)}</b><div class="detail-grid"><div><span>Total Biomassa Semua Kolam</span><b>${fmt(totBioSemua)} kg</b></div><div><span>Total Uang Masuk / Panen</span><b>${Calc.rp(totMasukSemua)}</b></div><div style="grid-column:1/-1"><span>Total Untung / Rugi</span><b>${Calc.rp(totMasukSemua-totModalSemua)}</b></div></div></div>`;
+    this.$('kolamDetailList').innerHTML=[db.kolam[db.sel]||db.kolam[0]].map((x)=>{const i=db.sel;const m=Calc.kolamMetrics(x);const saran=m.bio*Number(x.dosis||3)/100;return `<div class="kolam-item ${i===db.sel?'active':''}" data-select-kolam="${i}"><b>🐟 ${x.nama}</b> <small>${x.iwak||'Lele'} • ${x.sistem||'-'}${i===db.sel?' • Kolam aktif':''}</small><div class="detail-grid"><div><span>DOC</span><b>${m.doc} hari</b></div><div><span>Populasi Hidup</span><b>${m.pop.toLocaleString('id-ID')} ekor</b></div><div><span>Mati</span><b>${Number(x.mati||0).toLocaleString('id-ID')} ekor</b></div><div><span>SR (Hidup)</span><b>${fmt(m.sr)}%</b></div><div><span>Bobot Awal → Sekarang</span><b>${fmt(x.bobotAwal)} → ${fmt(x.bobot)} gram</b></div><div><span>Biomassa Kolam Ini</span><b>${fmt(m.bio)} kg</b></div><div><span>Pakan Terpakai</span><b>${fmt(x.pakan,3)} kg</b></div><div><span>Sisa Stok Pakan</span><b>${fmt(db.stok,3)} kg</b></div><div><span>Saran Pakan / Hari</span><b>${fmt(saran,2)} kg</b></div><div><span>FCR Kolam Ini</span><b>${m.fcr?fmt(m.fcr,2):'-'}</b></div><div><span>Modal Kolam Ini</span><b>${Calc.rp(m.modal)}</b></div><div><span>Uang Masuk / Panen</span><b>${Calc.rp(m.masuk)}</b></div><div><span>Untung / Rugi Kolam Ini</span><b>${Calc.rp(m.masuk-m.modal)}</b></div></div></div>`;}).join('');
 
     this.$('airHistory').innerHTML = (k.banyuRiwayat || []).slice(0, 5)
       .map(a => `<div class="row-item"><span>${a.tgl} • pH ${a.ph}</span><small>${a.warna || 'Normal'}</small></div>`).join('') || '<small class="muted">Belum ada catatan air.</small>';
@@ -1111,7 +1111,7 @@ const UI = {
     this.$('selFreq').value = String(freq);
     this.$('feedFormulaBox').textContent = `Biomassa ${h.bio.toFixed(1)} kg × ${dosis}% = ${saranHari.toFixed(2)} kg/hari (~${(saranHari / freq).toFixed(2)} kg tiap kali makan).`;
 
-    this.$('stokHistory').innerHTML = (db.stokRiwayat || []).slice(0, 5)
+    if(window.StokSak)StokSak.render(db); this.$('stokHistory').innerHTML = (db.stokRiwayat || []).slice(0, 5)
       .map(s => `<div class="row-item"><span>${s.tgl} • ${s.ukuran} (${s.kg} kg)</span><b>${Calc.rp(s.rp)}</b></div>`).join('') || '<small class="muted">Belum ada riwayat stok.</small>';
 
     this.$('alarm1').value = db.alarm?.[0] || '07:00';
@@ -1293,23 +1293,28 @@ const App = {
       const kg = Calc.parseNum(UI.$('inpFeedKg').value);
       if (!kg) return alert('Isi berat pakan (kg).');
       this.k().pakan = Number(this.k().pakan || 0) + kg;
-      this.state.db.stok = Math.max(0, Number(this.state.db.stok || 0) - kg);
+      if(window.StokSak)StokSak.deduct(this.state.db,kg); else this.state.db.stok=Math.max(0,Number(this.state.db.stok||0)-kg);
       this.log(`Pakan ${kg} kg`);
       UI.$('inpFeedKg').value = '';
       this.save();
     });
     UI.$('btnAddStock').addEventListener('click', () => {
-      const kg = Calc.parseNum(UI.$('stokKg').value);
-      const rp = Number(UI.$('stokRp').value || 0);
-      if (!kg) return alert('Isi berat stok (kg).');
-      const ukuran = UI.$('stokUkuran').value;
-      this.state.db.stok = Number(this.state.db.stok || 0) + kg;
-      this.state.db.stokRiwayat = this.state.db.stokRiwayat || [];
-      this.state.db.stokRiwayat.unshift({ tgl: new Date().toLocaleDateString('id-ID'), ukuran, protein: UI.$('stokProtein').value, kg, rp });
-      if (rp > 0) this.k().biaya.push([`Pakan ${ukuran} (${kg} kg)`, rp]);
+      const sakKg=Number(UI.$('stokSakKg').value||30), jml=Number(UI.$('stokJmlSak').value||0);
+      let kg=Calc.parseNum(UI.$('stokKg').value); if(!kg&&jml)kg=jml*sakKg;
+      if(!kg)return alert('Isi jumlah sak atau berat total (kg).');
+      const nama=UI.$('stokNama').value.trim()||'Pakan', ukuran=UI.$('stokUkuran').value, protein=UI.$('stokProtein').value;
+      const hargaSak=Number(UI.$('stokRp').value||0), batas=Number(UI.$('stokBatas').value||15);
+      const it=StokSak.items(this.state.db);
+      let x=it[0];
+      if(x){x.nama=nama;x.kg=Number(x.kg||0)+kg;x.ukuran=ukuran;x.sakKg=sakKg;x.batas=batas;x.protein=protein;if(hargaSak)x.hargaSak=hargaSak;}
+      else it.push({nama,ukuran,protein,kg,sakKg,hargaSak,batas});
+      const rp=hargaSak?Math.round(hargaSak*kg/sakKg):0;
+      this.state.db.stok=StokSak.total(this.state.db);
+      this.state.db.stokRiwayat=this.state.db.stokRiwayat||[];
+      this.state.db.stokRiwayat.unshift({tgl:new Date().toLocaleDateString('id-ID'),ukuran:nama+' '+ukuran,protein,kg,rp});
+      if(rp>0)this.k().biaya.push([`Pakan ${nama} ${ukuran} (${kg} kg)`,rp]);
       this.log(`Restok pakan ${kg} kg`);
-      UI.$('stokKg').value = '';
-      UI.$('stokRp').value = '';
+      UI.$('stokKg').value='';UI.$('stokJmlSak').value='';
       this.save();
     });
     UI.$('btnSaveAlarm').addEventListener('click', () => {
@@ -2298,7 +2303,7 @@ document.addEventListener('DOMContentLoaded', () => LegalDocs.init());
    k.iwak=document.getElementById('edIwak').value.trim();k.sistem=document.getElementById('edSistem').value.trim();
    k.tgl=document.getElementById('edTgl').value||k.tgl;
    k.tebar=num('edTebar');k.mati=num('edMati');k.bobotAwal=num('edBobotAwal');k.bobot=num('edBobot');k.panjang=num('edPanjang');
-   db.stok=Math.max(0,num('edStok'));k.pakan=num('edPakan');k.dosis=num('edDosis')||3;k.freq=num('edFreq')||3;
+   db.stok=Math.max(0,num('edStok')); if(window.StokSak){var _it=StokSak.items(db);var _diff=db.stok-StokSak.total(db);if(_it.length)_it[0].kg=Math.max(0,Number(_it[0].kg||0)+_diff);db.stok=StokSak.total(db);}k.pakan=num('edPakan');k.dosis=num('edDosis')||3;k.freq=num('edFreq')||3;
    var modalNow=(k.biaya||[]).reduce(function(a,b){return a+Math.max(0,Number(b[1]||0))},0);
    var diff=num('edModal')-modalNow;
    if(diff!==0)k.biaya.push(['Koreksi Edit Data',diff]);
@@ -2310,6 +2315,25 @@ document.addEventListener('DOMContentLoaded', () => LegalDocs.init());
    document.getElementById('editDataMsg').textContent='✅ Edit data tersimpan, semua menu ikut terupdate.';
  });
 })();
+</script>
+<script>
+window.StokSak={
+ items(db){if(!Array.isArray(db.stokItems)||!db.stokItems.length)db.stokItems=[{nama:'Pakan',ukuran:'',protein:'',kg:Number(db.stok||0),sakKg:30,hargaSak:0,batas:15}];
+  if(db.stokItems.length>1){const satu=db.stokItems[db.stokItems.length-1];satu.kg=db.stokItems.reduce((a,x)=>a+Number(x.kg||0),0);db.stokItems=[satu];}
+  return db.stokItems;},
+ total(db){return this.items(db).reduce((a,x)=>a+Number(x.kg||0),0);},
+ deduct(db,kg){let s=kg;this.items(db).forEach(x=>{let d=Math.min(Number(x.kg||0),s);x.kg=Number(x.kg||0)-d;s-=d;});db.stok=this.total(db);},
+ render(db){const box=document.getElementById('stokSakList');if(!box)return;const it=this.items(db);db.stok=this.total(db);
+  const f1=n=>Number(n||0).toFixed(1).replace('.',',');
+  const low=it.filter(x=>Number(x.kg||0)<=Number(x.batas||15));
+  document.getElementById('stokWarn').innerHTML=low.length?'<div style="background:#ffe3e3;border-radius:14px;padding:12px;margin:8px 0;color:#8b0000"><b>⚠️ Stok Pakan Hampir Habis!</b><br><small>'+low.map(x=>x.nama+' '+x.ukuran+' sisa '+f1(x.kg)+' kg').join(', ')+'</small></div>':'';
+  box.innerHTML='<small class="muted">Kolam aktif: <b>'+((db.kolam[db.sel]||{}).nama||'-')+'</b></small>'+it.map(x=>{const kg=Number(x.kg||0),sak=Number(x.sakKg||30),sisa=kg%sak,pct=kg?((sisa||sak)/sak*100):0,menipis=kg<=Number(x.batas||15);
+   return '<div style="background:#eef6f1;border-radius:14px;padding:12px;margin:8px 0"><b style="font-size:18px">'+x.nama+' '+x.ukuran+'</b> '+(menipis?'<span style="background:#fecaca;color:#991b1b;border-radius:8px;padding:2px 7px">Menipis</span>':'<span style="background:#bbf7d0;border-radius:8px;padding:2px 7px">Aman</span>')
+   +'<div style="font-size:19px;font-weight:800;color:'+(menipis?'#dc2626':'#047857')+'">'+f1(kg)+' kg ('+(kg/sak).toFixed(2).replace('.',',')+' sak @ '+sak+' kg)</div>'
+   +(x.hargaSak?'<small>Rp'+Number(x.hargaSak).toLocaleString('id-ID')+' / sak</small>':'')
+   +'<div style="height:7px;background:#bfdbfe;border-radius:99px;margin:8px 0"><div style="height:7px;width:'+pct+'%;background:'+(menipis?'#dc2626':'#059669')+';border-radius:99px"></div></div>'
+   +'<small>Sak terakhir isi '+f1(sisa||(kg?sak:0))+' kg</small></div>';}).join('');}
+};
 </script>
 </body>
 </html>
