@@ -2690,5 +2690,19 @@ alarm.forEach(function(a){var kunci=now.toDateString()+a;if(a===jam&&!wis[kunci]
 status();setInterval(cek,15000);setInterval(status,5000);
 list.addEventListener('click',function(e){if(e.target.classList.contains('alarmJam'))e.target.focus();});
 var style=document.createElement('style');style.textContent='.alarmJam{font-size:20px!important;padding:14px!important;pointer-events:auto!important;position:relative;z-index:2}';document.head.appendChild(style);})();
+</script><script id="notifTombolFix">
+(function(){function pasang(){var btn=document.getElementById('btnNotifOtomatis'),st=document.getElementById('statusNotif');if(!btn)return false;
+btn.onclick=function(){if(!('Notification'in window)){st.textContent='❌ Browser ini tidak mendukung notifikasi. Buka kolamku.github.io dari Chrome, jangan dari file manager.';alert(st.textContent);return;}
+st.textContent='Meminta izin notifikasi...';btn.textContent='Meminta izin...';
+Notification.requestPermission().then(function(p){
+if(p==='granted'){st.textContent='✅ Notifikasi aktif di HP ini.';btn.textContent='🔔 Kirim Notifikasi Percobaan';
+if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(r){r.showNotification('KolamKu 🔔',{body:'Notifikasi otomatis aktif. Pengingat pakan, stok, jadwal, dan hujan akan muncul di sini.',icon:'logo.jpg',badge:'logo.jpg',vibrate:[300,150,300]});});}
+else new Notification('KolamKu 🔔',{body:'Notifikasi otomatis aktif.',icon:'logo.jpg'});}
+else if(p==='denied'){st.textContent='❌ Notifikasi diblokir. Pencet ikon gembok di alamat Chrome, Izin, Notifikasi, Izinkan, lalu muat ulang.';btn.textContent='Aktifkan Notifikasi';alert(st.textContent);}
+else{st.textContent='⚠️ Izin belum diberikan. Pencet tombol lagi lalu pilih Izinkan.';btn.textContent='Aktifkan Notifikasi';}
+}).catch(function(){st.textContent='❌ Gagal meminta izin. Buka dari kolamku.github.io di Chrome.';btn.textContent='Aktifkan Notifikasi';});};
+if('Notification'in window&&Notification.permission==='granted'){st.textContent='✅ Notifikasi aktif di HP ini.';btn.textContent='🔔 Kirim Notifikasi Percobaan';}
+return true;}
+if(!pasang()){var n=0,t=setInterval(function(){if(pasang()||++n>20)clearInterval(t);},500);}})();
 </script></body>
 </html>
