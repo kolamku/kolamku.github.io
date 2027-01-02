@@ -650,11 +650,11 @@ img{max-width:100%}
 
         <div class="card">
           <h3>Alarm Pakan</h3>
-          <div class="duo">
-            <input id="alarm1" type="time">
-            <input id="alarm2" type="time">
-          </div>
+          <p class="muted" style="font-size:13px">Tambah sesuai berapa kali memberi pakan sehari, maksimal 6 kali.</p>
+          <div id="alarmList"></div>
+          <button id="btnTambahAlarm" type="button" class="btn-soft">+ Tambah Jam Pakan</button>
           <button id="btnSaveAlarm" type="button" class="btn-outline">Simpan Alarm</button>
+          <input id="alarm1" type="time" hidden><input id="alarm2" type="time" hidden>
         </div>
       <div class="card">
           <h3>Kalkulator Pakan, Padat Tebar &amp; Probiotik</h3>
@@ -2661,5 +2661,16 @@ if(saiki-terakhir<2000){keluar=true;toast.style.display='none';history.go(-2);re
 terakhir=saiki;toast.style.display='block';history.pushState({kkRoot:1},'');
 setTimeout(function(){toast.style.display='none';},2000);});
 })();
+</script><script id="alarmDinamis">
+(function(){var list=document.getElementById('alarmList');if(!list)return;var jam=['07:00','17:00'];
+function gambar(){list.innerHTML=jam.map(function(j,i){return '<div style="display:flex;gap:8px;margin:8px 0"><input type="time" class="alarmJam" value="'+j+'" style="flex:1"><button type="button" class="alarmHapus" data-i="'+i+'" style="width:52px;border:0;border-radius:14px;background:#fee2e2;color:#b91c1c;font-size:18px">🗑️</button></div>'}).join('');
+list.querySelectorAll('.alarmHapus').forEach(function(b){b.addEventListener('click',function(){if(jam.length<=1)return alert('Minimal 1 jam pakan.');jam.splice(Number(b.dataset.i),1);gambar();});});
+list.querySelectorAll('.alarmJam').forEach(function(inp,i){inp.addEventListener('change',function(){jam[i]=inp.value;});});}
+setTimeout(function(){try{jam=(App.state.db.alarm&&App.state.db.alarm.length)?App.state.db.alarm.slice():jam;}catch(e){}gambar();},1200);
+document.getElementById('btnTambahAlarm').addEventListener('click',function(){if(jam.length>=6)return alert('Maksimal 6 kali sehari.');var saran=['07:00','10:00','13:00','16:00','19:00','21:00'];jam.push(saran[jam.length]||'12:00');gambar();});
+document.getElementById('btnSaveAlarm').addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();
+jam=Array.from(list.querySelectorAll('.alarmJam')).map(function(x){return x.value}).filter(Boolean);jam=[...new Set(jam)].sort();gambar();
+try{App.state.db.alarm=jam;var k=App.k();if(k)k.freq=jam.length;App.save();}catch(err){}
+alert('Alarm tersimpan: '+jam.join(', ')+'. Saran pakan dibagi '+jam.length+' kali sehari.');},true);})();
 </script></body>
 </html>
