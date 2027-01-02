@@ -2672,5 +2672,23 @@ document.getElementById('btnSaveAlarm').addEventListener('click',function(e){e.s
 jam=Array.from(list.querySelectorAll('.alarmJam')).map(function(x){return x.value}).filter(Boolean);jam=[...new Set(jam)].sort();gambar();
 try{App.state.db.alarm=jam;var k=App.k();if(k)k.freq=jam.length;App.save();}catch(err){}
 alert('Alarm tersimpan: '+jam.join(', ')+'. Saran pakan dibagi '+jam.length+' kali sehari.');},true);})();
+</script><script id="alarmNotifFix">
+(function(){var list=document.getElementById('alarmList');if(!list)return;
+var info=document.createElement('div');info.innerHTML='<p id="statusAlarmNotif" class="muted" style="font-size:13px"></p><button type="button" id="btnTesNotif" class="btn-soft">🔔 Tes Notifikasi</button>';
+list.parentNode.insertBefore(info,document.getElementById('btnTambahAlarm'));
+function status(){var el=document.getElementById('statusAlarmNotif');if(!('Notification'in window)){el.textContent='Browser ini tidak mendukung notifikasi. Buka dari Chrome dan instal aplikasinya.';return;}
+el.textContent=Notification.permission==='granted'?'✅ Notifikasi diizinkan. Alarm berbunyi saat jamnya tiba.':Notification.permission==='denied'?'❌ Notifikasi diblokir. Pencet ikon gembok di alamat Chrome, Izin, Notifikasi, Izinkan.':'⚠️ Notifikasi belum diizinkan. Pencet Tes Notifikasi lalu Izinkan.';}
+function bunyi(){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();[0,400,800].forEach(function(t){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.15;o.start(ctx.currentTime+t/1000);o.stop(ctx.currentTime+t/1000+.3);});}catch(e){}if(navigator.vibrate)navigator.vibrate([300,150,300,150,300]);}
+function kirim(judul,isi){bunyi();if(!('Notification'in window)||Notification.permission!=='granted'){alert(judul+'\n'+isi);return;}
+if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(r){r.showNotification(judul,{body:isi,icon:'logo.jpg',badge:'logo.jpg',vibrate:[300,150,300],requireInteraction:true});}).catch(function(){new Notification(judul,{body:isi,icon:'logo.jpg'});});}
+else new Notification(judul,{body:isi,icon:'logo.jpg'});}
+document.getElementById('btnTesNotif').addEventListener('click',function(){if(!('Notification'in window))return alert('Browser tidak mendukung notifikasi.');
+Notification.requestPermission().then(function(p){status();if(p==='granted')kirim('KolamKu 🔔','Notifikasi berjalan. Alarm pakan akan muncul seperti ini.');else alert('Notifikasi belum diizinkan.');});});
+document.getElementById('btnSaveAlarm').addEventListener('click',function(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().then(status);setTimeout(status,500);});
+var wis={};function cek(){try{var alarm=(App.state.db&&App.state.db.alarm)||[];var now=new Date();var jam=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+alarm.forEach(function(a){var kunci=now.toDateString()+a;if(a===jam&&!wis[kunci]){wis[kunci]=1;kirim('🍽️ Waktunya Beri Pakan','Jam '+a+', cek saran pakan hari ini di KolamKu.');}});}catch(e){}}
+status();setInterval(cek,15000);setInterval(status,5000);
+list.addEventListener('click',function(e){if(e.target.classList.contains('alarmJam'))e.target.focus();});
+var style=document.createElement('style');style.textContent='.alarmJam{font-size:20px!important;padding:14px!important;pointer-events:auto!important;position:relative;z-index:2}';document.head.appendChild(style);})();
 </script></body>
 </html>
